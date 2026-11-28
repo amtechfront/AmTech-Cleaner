@@ -1,0 +1,80 @@
+name: CI/CD - AmTech Cleaner
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-security:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Instalar dependências Python
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Auditoria de segurança com pip-audit
+        run: |
+          pip install pip-audit
+          pip audit --requirement requirements.txt || true
+
+      - name: Verificar sintaxe dos arquivos Python
+        run: |
+          python -m py_compile server.py
+          python -m py_compile core/*.py
+          echo "Sintaxe Python OK"
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependências do frontend
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build do frontend (Vite)
+        working-directory: frontend
+        run: npm run build
+
+      - name: Verificar se o build foi gerado
+        run: |
+          if not exist frontend\dist\index.html (
+            echo "ERRO: frontend/dist/index.html não encontrado"
+            exit 1
+          )
+          echo "Build do frontend OK"
+
+      - name: Upload do build como artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: amtechcleaner-build
+          path: frontend/dist/
+          retention-days: 7
+
+  security-report:
+    needs: build-and-security
+    runs-on: ubuntu-latest
+    if: always()
+
+    steps:
+      - name: Gerar relatório de segurança
+        run: |
+          echo "Relatório de segurança do pipeline CI/CD do AmTech Cleaner"
+          echo "Pipeline executado em: ${{ github.run_id }}"
+          echo "Commit: ${{ github.sha }}"
+          echo "Branch: ${{ github.ref_name }}"
+          echo "Status: Concluído"
