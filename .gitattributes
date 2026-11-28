@@ -1,0 +1,18 @@
+* text=auto
+
+*.py text
+*.jsx text
+*.js text
+*.css text
+*.html text
+*.md text
+*.json text
+*.svg text
+*.ico binary
+*.exe binary
+*.bat text
+*.spec text
+*.manifest text
+*.key binary
+*.db binary
+*.log text

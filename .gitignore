@@ -1,0 +1,67 @@
+# Ambiente Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+parts/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.spec
+*.manifest
+*.log
+
+# Executável do AmTech Cleaner
+*.exe
+D:\AmTechCleaner_build/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/.env
+frontend/.env.local
+frontend/.env.development
+frontend/.env.test
+frontend/.env.production
+
+# Banco e configuracao do AmTech Cleaner (contém chaves e dados sensíveis)
+historico.db
+config.json
+*.key
+quarentena/
+
+# Logs
+*.log
+core/auditoria.log
+core/amtechcleaner.log
+
+# Sistema Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# janela do navegador (perfil do Edge/Chrome usado pelo servidor)
+janela/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
