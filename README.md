@@ -22,6 +22,18 @@ Ele roda apenas em `localhost` (superfície de ataque limitada) e executa açõe
 | **Configurações** | Varredura automática, sensibilidade, chave VirusTotal, exceções, notificações, backup/restauração, status do servidor |
 | **Chatbot** | Assistente interno baseado em documentação de usabilidade (responde apenas perguntas de uso, nunca expõe dados sensíveis) |
 
+## Novas funcionalidades (versão atual)
+
+- **Avatar do AmTechBot** — logo vetorial do assistente com animação de pulso e glow quando o app está trabalhando
+- **Light mode** — tema claro totalmente ajustado (cores de botões, sombras, bolhas dos módulos, foco de inputs)
+- **Chatbot corrigido** — endpoint CSRF corrigido, o chat funciona normalmente
+- **Histórico de ações** (`/api/acoes`) — lista todas as ações executadas no sistema
+- **Teste de chave VirusTotal** (`/api/vt/testar`) — verifica se a chave cadastrada funciona
+- **Teste de notificação Windows** (`/api/notificar/testar`) — envia notificação de teste do sistema
+- **Backup e restauração** (`/api/backup`, `/api/restaurar`) — exporta/importa configurações em JSON
+- **Status do servidor** (`/api/sistema/status`) — uptime, CPU, RAM, porta, versão
+- **Renovar token de sessão** (`/api/token/renovar`) — invalida o token antigo e gera um novo
+
 ## Segurança
 
 - Token de sessão obrigatório em requisições mutantes (POST/PUT/DELETE)
@@ -48,8 +60,8 @@ Ele roda apenas em `localhost` (superfície de ataque limitada) e executa açõe
 
 ```bash
 # 1. Clone o repositório
-git clone https://github.com/SEU-USUARIO/AmTechCleaner.git
-cd AmTechCleaner
+git clone https://github.com/amtechfront/AmTech-Cleaner.git
+cd AmTech-Cleaner
 
 # 2. Instale dependências Python
 py -m pip install -r requirements.txt
@@ -88,6 +100,7 @@ AmTechCleaner/
 ├── server.py                 # Servidor Flask principal
 ├── requirements.txt          # Dependências Python
 ├── .gitignore                # Arquivos ignorados pelo git
+├── .gitattributes            # Configuração de fim de linha (CRLF/LF)
 ├── config/                   # Configurações do PyInstaller (.spec, .manifest)
 ├── core/                     # Lógica de negócio (pacote Python)
 │   ├── __init__.py
