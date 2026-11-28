@@ -200,13 +200,31 @@ O projeto utiliza **GitHub Actions** para integração contínua:
 
 - **Pipeline**: `.github/workflows/ci.yml`
 - **Gatilho**: `push` e `pull_request` na branch `main`
-- **Etapas**:
-  1. Checkout do código
-  2. Instalação de dependências Python (`requirements.txt`)
-  3. **Auditoria de segurança com `pip-audit`** — verifica vulnerabilidades nas dependências
-  4. Verificação de sintaxe Python (`py_compile`)
-  5. Instalação de dependências do frontend (`npm ci`)
-  6. Build do frontend com Vite (`npm run build`)
-  7. Upload do build como artifact
+- **Jobs**:
+  1. `lint-and-format` — flake8, black, isort no Python
+  2. `security-audit` — `pip-audit` para vulnerabilidades nas dependências Python
+  3. `build-and-test` — `py_compile`, `npm ci`, `npm run build`, upload de artifact
+  4. `deploy` — deploy simulado (apenas na branch `main`)
+- **Dependabot**: atualizações automáticas de dependências Python (pip) e Node.js (npm)
 
 Os resultados do pipeline podem ser visualizados na aba **Actions** do repositório no GitHub.
+
+### Padrão de Commits (Conventional Commits)
+
+Este projeto segue o padrão [Conventional Commits](https://www.conventionalcommits.org/):
+
+```
+<tipo>(<escopo>): <descrição>
+```
+
+Tipos: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `security`
+
+Exemplo: `feat(api): adiciona endpoint /api/acoes`
+
+### Branch Protection
+
+A branch `main` está protegida:
+- Requer Pull Request com pelo menos 1 revisão aprovada
+- Requer status checks do CI passando
+- Conversas do PR devem ser resolvidas antes do merge
+- Não permite force push nem exclusão

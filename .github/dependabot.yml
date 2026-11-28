@@ -1,0 +1,38 @@
+# Dependabot - AmTech Cleaner
+version: 2
+updates:
+  # Dependências Python
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "python"
+    groups:
+      python-deps:
+        applies-to: version-updates
+        update-types:
+          - "minor"
+          - "patch"
+
+  # Dependências Node.js (frontend)
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "nodejs"
+    groups:
+      frontend-deps:
+        applies-to: version-updates
+        update-types:
+          - "minor"
+          - "patch"

@@ -1,0 +1,26 @@
+# CODEOWNERS - AmTech Cleaner
+# Arquivos e pastas com seus respectivos responsáveis
+
+# Diretório raiz
+/                    @amtechfront
+
+# Backend - servidor principal
+/server.py           @amtechfront
+
+# Core - lógica de negócio
+/core/               @amtechfront
+
+# Frontend
+/frontend/           @amtechfront
+
+# Documentação
+/docs/               @amtechfront
+
+# Scripts
+/scripts/            @amtechfront
+
+# Configurações de build
+/config/             @amtechfront
+
+# Workflows de CI/CD
+/.github/            @amtechfront
