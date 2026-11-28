@@ -193,3 +193,20 @@ Projeto privado — uso interno.
 ## Suporte
 
 Para problemas ou sugestões, abra uma issue no repositório do GitHub.
+
+## CI/CD e Segurança
+
+O projeto utiliza **GitHub Actions** para integração contínua:
+
+- **Pipeline**: `.github/workflows/ci.yml`
+- **Gatilho**: `push` e `pull_request` na branch `main`
+- **Etapas**:
+  1. Checkout do código
+  2. Instalação de dependências Python (`requirements.txt`)
+  3. **Auditoria de segurança com `pip-audit`** — verifica vulnerabilidades nas dependências
+  4. Verificação de sintaxe Python (`py_compile`)
+  5. Instalação de dependências do frontend (`npm ci`)
+  6. Build do frontend com Vite (`npm run build`)
+  7. Upload do build como artifact
+
+Os resultados do pipeline podem ser visualizados na aba **Actions** do repositório no GitHub.
