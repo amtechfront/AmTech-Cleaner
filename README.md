@@ -136,7 +136,16 @@ AmTechCleaner/
 ├── docs/                     # Documentação
 │   ├── CHAT_DOCUMENTACAO.md  # Base de conhecimento do chatbot
 │   └── REVISAO_SEGURANCA.md  # Revisão de segurança do projeto
-└── scripts/                  # Scripts auxiliares (iniciar.bat, build.bat)
+├── scripts/                  # Scripts auxiliares (iniciar.bat, build.bat)
+└── .github/                  # CI/CD e templates
+    ├── workflows/
+    │   └── ci.yml            # Pipeline CI/CD (lint, security, build, deploy)
+    ├── dependabot.yml        # Atualizações automáticas de dependências
+    ├── PULL_REQUEST_TEMPLATE.md
+    ├── ISSUE_TEMPLATE/
+    │   ├── bug_report.md
+    │   └── feature_request.md
+    └── CODEOWNERS            # Responsabilização por áreas de código
 ```
 
 ## Endpoints da API
