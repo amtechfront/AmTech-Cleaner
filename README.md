@@ -1,62 +1,119 @@
 # AmTech Cleaner
 
-Utilitário de sistema local para Windows que combina varredura de ameaças, verificação de hardware, segurança do Windows, limpeza de arquivos temporários, quarentena de arquivos suspeitos e manutenção automática — tudo em uma interface web rodando em `http://127.0.0.1:5050`.
+Utilitário de sistema profissional para Windows que combina varredura de ameaças, verificação de hardware, segurança do Windows, limpeza de arquivos temporários, quarentena de arquivos suspeitos e manutenção automática — tudo em uma interface web rodando em `http://127.0.0.1:5050`.
 
-## Visão geral
+## 📋 Visão geral
 
 O **AmTech Cleaner** é um aplicativo desktop construído com **Flask (backend)** + **React (frontend)**, empacotado com **PyInstaller** para distribuição como executável Windows com privilégios de administrador (UAC).
 
 Ele roda apenas em `localhost` (superfície de ataque limitada) e executa ações privilegiadas no sistema quando iniciado como administrador.
 
-## Funcionalidades
+## 🏷️ Versionamento
+
+Este projeto adota **Versionamento Semântico (SemVer)**: `MAJOR.MINOR.PATCH`
+
+| Versão | Status | Data | Descrição |
+|--------|--------|------|-----------|
+| **2.0.0** | Em desenvolvimento | — | Arquitetura profissional, login de usuário, banco de dados relacional, JWT |
+| **1.0.0** | Estável | 28/11/2026 | Versão inicial com varredura, saúde, segurança, limpeza, quarentena, manutenção |
+| **0.1.0** | Planejado | — | Roadmap: autenticação, PostgreSQL, monitoramento em tempo real, API pública |
+
+## 🚀 Funcionalidades
+
+### Versão 1.0.0 (Atual)
 
 | Módulo | O que faz |
 |--------|-----------|
-| **Visão geral** | Nota de saúde do PC (0-100), CPU, memória, rede, portas de mineração, alertas recentes, processos que mais usam CPU, status do servidor |
-| **Segurança** | Varredura de ameaças (processos, rede, inicialização, tarefas agendadas, assinatura digital, VirusTotal), segurança do Windows (Defender, firewall, UAC, RDP, SMBv1), quarentena |
-| **Hardware** | Saúde de discos (S.M.A.R.T.), memória, temperaturas de CPU/GPU/placa-mãe, erros do sistema (últimos 7 dias), sensores reais (LibreHardwareMonitor) |
-| **Rede** | Velocidade de download/upload, conexões ativas, portas abertas, detecção de portas de pool de mineração |
-| **Limpeza** | Arquivos temporários (usuário, Windows, crash dumps, cache de GPU), pastas maiores do perfil |
-| **Manutenção** | DNS, IP, SFC, DISM, CHKDSK, winget, Windows Update, MRT, Defender, otimização de disco, Explorer, loja Microsoft |
-| **Histórico** | Gráficos de CPU/RAM/rede, métricas de temperatura e desgaste, últimas varreduras, histórico de ações |
-| **Configurações** | Varredura automática, sensibilidade, chave VirusTotal, exceções, notificações, backup/restauração, status do servidor |
-| **Chatbot** | Assistente interno baseado em documentação de usabilidade (responde apenas perguntas de uso, nunca expõe dados sensíveis) |
+| **Visão geral** | Nota de saúde do PC (0-100), CPU, memória, rede, portas de mineração, alertas recentes, status do servidor |
+| **Segurança** | Varredura de ameaças, segurança do Windows (Defender, firewall, UAC, RDP, SMBv1), quarentena |
+| **Hardware** | Saúde de discos (S.M.A.R.T.), memória, temperaturas, erros do sistema |
+| **Rede** | Velocidade, conexões ativas, portas abertas, detecção de pools de mineração |
+| **Limpeza** | Arquivos temporários, pastas maiores do perfil |
+| **Manutenção** | DNS, IP, SFC, DISM, CHKDSK, winget, Windows Update, MRT, Defender |
+| **Histórico** | Gráficos, métricas, últimas varreduras, histórico de ações |
+| **Configurações** | Varredura automática, sensibilidade, VirusTotal, exceções, notificações |
+| **Chatbot** | Assistente interno baseado em documentação de usabilidade |
 
-## Novas funcionalidades (versão atual)
+### Versão 2.0.0 (Roadmap - Em desenvolvimento)
 
-- **Avatar do AmTechBot** — logo vetorial do assistente com animação de pulso e glow quando o app está trabalhando
-- **Light mode** — tema claro totalmente ajustado (cores de botões, sombras, bolhas dos módulos, foco de inputs)
-- **Chatbot corrigido** — endpoint CSRF corrigido, o chat funciona normalmente
-- **Histórico de ações** (`/api/acoes`) — lista todas as ações executadas no sistema
-- **Teste de chave VirusTotal** (`/api/vt/testar`) — verifica se a chave cadastrada funciona
-- **Teste de notificação Windows** (`/api/notificar/testar`) — envia notificação de teste do sistema
-- **Backup e restauração** (`/api/backup`, `/api/restaurar`) — exporta/importa configurações em JSON
-- **Status do servidor** (`/api/sistema/status`) — uptime, CPU, RAM, porta, versão
-- **Renovar token de sessão** (`/api/token/renovar`) — invalida o token antigo e gera um novo
+- [ ] Sistema de autenticação de usuários (login, cadastro, recuperação de senha)
+- [ ] Autenticação JWT com refresh tokens
+- [ ] Controle de acesso baseado em roles (admin, operador, leitor)
+- [ ] Banco de dados relacional (PostgreSQL/SQLite) com migrações (Alembic)
+- [ ] Auditoria completa de todas as ações do usuário
+- [ ] API REST versionada (/api/v1/, /api/v2/)
+- [ ] Documentação automática da API (OpenAPI/Swagger)
+- [ ] Testes automatizados (pytest backend, vitest frontend)
+- [ ] Docker e Docker Compose
+- [ ] Notificações em tempo real (WebSocket)
 
-## Segurança
+## 🔒 Segurança
 
-- Token de sessão obrigatório em requisições mutantes (POST/PUT/DELETE)
+### Implementado
+- Token de sessão obrigatório em requisições mutantes
 - CSRF: token no body + header `X-CSRFToken`
-- Rate limiting simples por IP (30 requisições por minuto)
-- Validação de `Origin`/`Referer` em requisições mutantes
-- Chave VirusTotal criptografada em disco (Fernet)
-- Graceful shutdown (sem `os._exit`)
-- Cabeçalhos de segurança HTTP (`X-Content-Type-Options`, `X-Frame-Options`, etc.)
-- Auditoria de ações (arquivo de log + SQLite)
+- Rate limiting por IP (30 req/min)
+- Validação de `Origin`/`Referer`
+- Chave VirusTotal criptografada (Fernet)
+- Graceful shutdown
+- Cabeçalhos de segurança HTTP
+- Auditoria de ações (log + SQLite)
 - WAL mode no SQLite
-- Validação de caminho na restauração de quarentena (não permite restaurar em diretórios do sistema)
+
+### Planejado (v2.0.0)
+- Hash de senhas com bcrypt (custo 12)
+- Tokens JWT com expiração curta + refresh tokens
+- Proteção contra SQL injection, XSS, CSRF
+- Headers HSTS, CSP, X-Frame-Options
+- Auditoria de autenticações
 
 > **Aviso:** O programa roda com privilégios de administrador e executa comandos do sistema. Use apenas em máquinas de confiança.
 
-## Pré-requisitos
+## 🏗️ Arquitetura Alvo (v2.0.0+)
 
-- Windows 10 ou 11
-- Python 3.14 (ou 3.11+)
-- Pip/uv
-- Node.js + npm (para o frontend)
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    Frontend (React + TypeScript)            │
+│  Login  │  Dashboard  │  Configurações  │  Relatórios      │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                 API Gateway (FastAPI/Flask)                 │
+│  Auth (JWT)  │  Varredura  │  Manutenção  │  Relatórios    │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│              Camada de Serviço + Repositório                │
+│  Usuários  │  Varreduras  │  Alertas  │  Auditoria         │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                    Banco de Dados (PostgreSQL)              │
+│  users  │  roles  │  scans  │  findings  │  audit_log      │
+└─────────────────────────────────────────────────────────────┘
+```
 
-## Instalação em desenvolvimento
+### Stack Tecnológica
+
+| Camada | Ferramenta |
+|--------|-----------|
+| Backend | FastAPI + Python 3.14 |
+| Frontend | React + TypeScript + Vite |
+| Banco | PostgreSQL 16 |
+| ORM | SQLAlchemy 2.0 |
+| Migrações | Alembic |
+| Autenticação | JWT + Refresh Tokens |
+| Hash de senha | bcrypt |
+| Testes | pytest + vitest |
+| Container | Docker + Docker Compose |
+| CI/CD | GitHub Actions |
+| Segurança | pip-audit, npm audit |
+| Documentação | OpenAPI/Swagger |
+
+## 📦 Instalação em desenvolvimento
 
 ```bash
 # 1. Clone o repositório
@@ -82,75 +139,49 @@ py server.py
 
 O painel abrirá em: **http://127.0.0.1:5050**
 
-## Geração do executável
-
-O projeto inclui arquivos `.spec` do PyInstaller para gerar o `.exe` com ícone e manifesto de administrador:
+## 🔧 Geração do executável
 
 ```bash
 # No Windows, execute como administrador
 py -m PyInstaller config/AmTechCleaner.spec
 ```
 
-O executável será gerado em `dist/AmTechCleaner.exe` (ou no caminho configurado no `.spec`).
+O executável será gerado em `dist/AmTechCleaner.exe`.
 
-## Estrutura do projeto
+## 📁 Estrutura do projeto
 
 ```
 AmTechCleaner/
-├── server.py                 # Servidor Flask principal
+├── server.py                 # Servidor Flask principal (v2.0.0)
 ├── requirements.txt          # Dependências Python
 ├── .gitignore                # Arquivos ignorados pelo git
-├── .gitattributes            # Configuração de fim de linha (CRLF/LF)
-├── config/                   # Configurações do PyInstaller (.spec, .manifest)
-├── core/                     # Lógica de negócio (pacote Python)
-│   ├── __init__.py
+├── .gitattributes            # Configuração de fim de linha
+├── CHANGELOG.md              # Registro de versões e mudanças
+├── config/                   # Configurações do PyInstaller
+├── core/                     # Lógica de negócio Python
 │   ├── auth.py               # Autenticação e CSRF
-│   ├── caminhos.py           # Caminhos de arquivos (empacotado vs desenvolvimento)
-│   ├── config.py             # Configurações salvas (config.json)
-│   ├── correcoes.py          # Correções automáticas do Windows
-│   ├── cripto.py             # Criptografia Fernet
-│   ├── db.py                 # Banco SQLite (histórico, alertas, ações)
-│   ├── limpeza.py            # Limpeza de temporários e pastas maiores
-│   ├── manutencao.py         # Tarefas de manutenção do Windows
-│   ├── quarentena.py         # Quarentena de arquivos suspeitos
+│   ├── config.py             # Configurações
+│   ├── db.py                 # Banco SQLite
+│   ├── limpeza.py            # Limpeza de temporários
+│   ├── manutencao.py         # Manutenção do Windows
+│   ├── quarentena.py         # Quarentena de arquivos
 │   ├── saude.py              # Verificação de hardware
-│   ├── seguranca.py          # Segurança do Windows (Defender, firewall, etc.)
-│   └── varredura.py          # Varredura de ameaças e VirusTotal
+│   ├── seguranca.py          # Segurança do Windows
+│   └── varredura.py          # Varredura de ameaças
 ├── frontend/                 # Interface React + Vite
 │   ├── src/
-│   │   ├── App.jsx           # Componente principal
-│   │   ├── api.js            # Cliente da API
-│   │   ├── styles.css        # Estilos (dark/light mode)
-│   │   ├── Avatar.jsx        # Avatar do assistente (logo AmTechBot)
-│   │   ├── Assistente.jsx    # Assistente de ajuda contextual
-│   │   ├── Chat.jsx          # Chatbot interno
-│   │   ├── icons.jsx         # Ícones SVG
-│   │   ├── orbita.js         # Geometria do painel em órbita
-│   │   ├── slots.js          # Slots do avatar (lateral/hub)
-│   │   ├── ajuda.js          # Textos de ajuda contextual
-│   │   ├── modal.jsx         # Modais de confirmação
-│   │   ├── ui.jsx            # Componentes de UI reutilizáveis
-│   │   ├── abas/             # Páginas da aplicação
-│   │   └── ...
 │   └── vite.config.js
 ├── docs/                     # Documentação
-│   ├── CHAT_DOCUMENTACAO.md  # Base de conhecimento do chatbot
-│   └── REVISAO_SEGURANCA.md  # Revisão de segurança do projeto
-├── scripts/                  # Scripts auxiliares (iniciar.bat, build.bat)
+├── scripts/                  # Scripts auxiliares
 └── .github/                  # CI/CD e templates
-    ├── workflows/
-    │   └── ci.yml            # Pipeline CI/CD (lint, security, build, deploy)
-    ├── dependabot.yml        # Atualizações automáticas de dependências
+    ├── workflows/ci.yml      # Pipeline CI/CD
+    ├── dependabot.yml        # Atualizações automáticas
     ├── PULL_REQUEST_TEMPLATE.md
     ├── ISSUE_TEMPLATE/
-    │   ├── bug_report.md
-    │   └── feature_request.md
-    └── CODEOWNERS            # Responsabilização por áreas de código
+    └── CODEOWNERS
 ```
 
-## Endpoints da API
-
-Principais endpoints (todos sob `http://127.0.0.1:5050/api`):
+## 🔗 Endpoints da API (v1)
 
 | Endpoint | Método | Descrição | Auth |
 |----------|--------|-----------|------|
@@ -164,8 +195,8 @@ Principais endpoints (todos sob `http://127.0.0.1:5050/api`):
 | `/api/alertas` | GET | Alertas recentes | Não |
 | `/api/historico` | GET | Histórico de amostras | Não |
 | `/api/config` | GET/POST | Configurações | Sim |
-| `/api/acao` | POST | Ações sobre achados (encerrar, quarentena, ignorar, etc.) | Sim |
-| `/api/corrigir` | POST | Aplicar correções (Defender, firewall, UAC, etc.) | Sim |
+| `/api/acao` | POST | Ações sobre achados | Sim |
+| `/api/corrigir` | POST | Aplicar correções | Sim |
 | `/api/quarentena` | GET/POST | Listar/gerenciar quarentena | Sim |
 | `/api/manutencao` | GET/POST | Tarefas de manutenção | Sim |
 | `/api/limpeza` | GET/POST | Limpeza de temporários | Sim |
@@ -179,48 +210,29 @@ Principais endpoints (todos sob `http://127.0.0.1:5050/api`):
 | `/api/sistema/status` | GET | Status do servidor | Sim |
 | `/api/token/renovar` | POST | Renovar token de sessão | Sim |
 
-## Variáveis de ambiente
+## 🌍 Variáveis de ambiente
 
 | Variável | Descrição | Padrão |
 |----------|-----------|--------|
-| `AMTECH_SEM_ADMIN` | Desativa a elevação automática de administrador | Não definido |
-| `AMTECH_NO_ADMIN` | Desativa a elevação automática de administrador | Não definido |
-| `APPDATA` | Pasta de dados do Windows (usada quando empacotado) | Padrão do Windows |
+| `AMTECH_SEM_ADMIN` | Desativa elevação automática de admin | Não definido |
+| `AMTECH_NO_ADMIN` | Desativa elevação automática de admin | Não definido |
+| `APPDATA` | Pasta de dados do Windows | Padrão do Windows |
 
-## Contribuindo
-
-1. Faça um fork do repositório
-2. Crie uma branch para sua feature (`git checkout -b feature/minha-feature`)
-3. Commit suas mudanças (`git commit -m 'Adiciona minha feature'`)
-4. Push para a branch (`git push origin feature/minha-feature`)
-5. Abra um Pull Request
-
-## Licença
-
-Projeto privado — uso interno.
-
-## Suporte
-
-Para problemas ou sugestões, abra uma issue no repositório do GitHub.
-
-## CI/CD e Segurança
+## 🔄 CI/CD e Segurança
 
 O projeto utiliza **GitHub Actions** para integração contínua:
 
 - **Pipeline**: `.github/workflows/ci.yml`
-- **Gatilho**: `push` e `pull_request` na branch `main`
 - **Jobs**:
-  1. `lint-and-format` — flake8, black, isort no Python
-  2. `security-audit` — `pip-audit` para vulnerabilidades nas dependências Python
-  3. `build-and-test` — `py_compile`, `npm ci`, `npm run build`, upload de artifact
-  4. `deploy` — deploy simulado (apenas na branch `main`)
-- **Dependabot**: atualizações automáticas de dependências Python (pip) e Node.js (npm)
+  1. `lint-and-format` — flake8, black, isort
+  2. `security-audit` — `pip-audit` para vulnerabilidades Python
+  3. `build-and-test` — `py_compile`, `npm ci`, `npm run build`
+  4. `deploy` — deploy simulado (apenas na `main`)
+- **Dependabot**: atualizações automáticas de dependências
 
-Os resultados do pipeline podem ser visualizados na aba **Actions** do repositório no GitHub.
+Os resultados estão na aba **Actions** do GitHub.
 
 ### Padrão de Commits (Conventional Commits)
-
-Este projeto segue o padrão [Conventional Commits](https://www.conventionalcommits.org/):
 
 ```
 <tipo>(<escopo>): <descrição>
@@ -237,3 +249,25 @@ A branch `main` está protegida:
 - Requer status checks do CI passando
 - Conversas do PR devem ser resolvidas antes do merge
 - Não permite force push nem exclusão
+
+## 🤝 Contribuindo
+
+1. Faça um fork do repositório
+2. Crie uma branch: `git checkout -b feature/minha-feature`
+3. Commit: `git commit -m 'feat(api): adiciona endpoint X'`
+4. Push: `git push origin feature/minha-feature`
+5. Abra um Pull Request
+
+Veja o guia completo em `CONTRIBUTING.md`.
+
+## 📄 Licença
+
+Projeto privado — uso interno.
+
+## 📞 Suporte
+
+Para problemas ou sugestões, abra uma issue no repositório do GitHub.
+
+## 📊 Roadmap
+
+Veja o plano detalhado em `CHANGELOG.md`.

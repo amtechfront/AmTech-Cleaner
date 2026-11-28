@@ -1,4 +1,16 @@
-flask
-psutil
-pyinstaller
-cryptography
+flask>=3.0.0
+psutil>=6.0.0
+pyinstaller>=6.6.0
+cryptography>=42.0.0
+
+# Desenvolvimento e qualidade de código
+flake8>=7.0.0
+black>=24.0.0
+isort>=5.13.0
+
+# Auditoria de segurança
+pip-audit>=2.6.0
+
+# Testes
+pytest>=8.0.0
+pytest-cov>=4.1.0

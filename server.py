@@ -33,7 +33,7 @@ from core import (
 from core import auth, cripto
 
 PORTA = 5050
-VERSAO = "1.0"
+VERSAO = "2.0.0"
 # localhost:5173 removido (apenas dev). So localhost:5050 em producao.
 HOSTS_OK = {f"127.0.0.1:{PORTA}", f"localhost:{PORTA}"}
 
