@@ -68,7 +68,7 @@ Modulos do core/:
   auth.py         - Token de sessao + protecao CSRF
   caminhos.py     - Pastas do programa (recursos, dados, empacotado)
   config.py       - Configuracoes (chave VT cifrada, idade_min_horas)
-  cripto.py       - Criptografia Fernet (AES-128 + HMAC-SHA256)
+  cripto.py       - Criptografia Fernet com derivação via Argon2id + salt + pepper
   db.py           - Banco SQLite (historico, alertas, metricas, WAL mode)
   limpeza.py      - Limpeza de temporarios (2 etapas: confirm token)
   correcoes.py    - Corrigicoes automaticas (Defender, firewall, UAC, etc.)

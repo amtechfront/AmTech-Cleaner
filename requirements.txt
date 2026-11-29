@@ -32,4 +32,3 @@ pytest-cov>=4.1.0
 httpx>=0.27.0
 
 # ===== Documentação (Swagger/OpenAPI é incluido com FastAPI) =====
-argon2-cffi>=23.1.0

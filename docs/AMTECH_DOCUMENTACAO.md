@@ -261,7 +261,7 @@ AmTechCleaner/
 ├── .gitignore             # Arquivos ignorados pelo git
 ├── .gitattributes         # Configuração de fim de linha
 ├── CHANGELOG.md           # Registro de versões e mudanças
-├── MUDANCAS.md            # Mudanças da versão 2.0.0
+├── docs/CHANGELOG.md      # Mudanças da versão 2.0.0 (movido de MUDANCAS.md)
 ├── AmTechCleaner_root.spec  # Spec PyInstaller (caminhos corrigidos, UAC admin)
 ├── config/                # Arquivos do PyInstaller (.spec, .manifest)
 ├── core/                  # Pacote Python com módulos de negócio
@@ -296,7 +296,7 @@ AmTechCleaner/
 │   │   ├── slots.js       # Registro de slots do avatar
 │   │   └── ...            # (Inicio.jsx e orbita.js removidos)
 │   ├── dist/              # Build compilado
-│   ├── package.json       # @vitejs/plugin-react ^6.3.0, vitest ^4.1.12
+│   ├── package.json       # @vitejs/plugin-react ^4.3.0, vite ^6.0.0, vitest ^4.1.12
 │   └── vite.config.js
 ├── dist/                  # Executável gerado (AmTechCleaner.exe)
 └── .github/               # CI/CD e templates
