@@ -11,7 +11,7 @@ O **AmTech Cleaner** é um aplicativo desktop para Windows que monitora a saúde
 
 - Interface: React + Vite (compilada em `frontend/dist`)
 - Backend: Python + Flask (`server.py`)
-- Banco de dados: SQLite (`core/historico.db` / `data/historico.db`)
+- Banco de dados: SQLite (`data/historico.db`)
 - Porta padrão: `http://127.0.0.1:5050`
 - Executável: `AmTechCleaner.exe` (PyInstaller, UAC admin)
 - Linguagem: Português do Brasil
@@ -27,7 +27,9 @@ py -m pip install -r requirements.txt
 
 # Compilar a interface (primeira vez ou após mudar o frontend)
 cd frontend
-npm install
+# Se houver package-lock.json antigo (versões incompatíveis com Vite 8), apague-o:
+rm -f package-lock.json
+npm install --legacy-peer-deps
 npm run build
 cd ..
 
@@ -38,7 +40,7 @@ scripts\iniciar.bat
 ```
 
 ### Produção (executável)
-- Execute `D:\AmTechCleaner_build\AmTechCleaner.exe` como administrador.
+- Execute `dist\AmTechCleaner.exe` como administrador.
 - Abre em `http://127.0.0.1:5050`.
 
 ### Reinicie como administrador
@@ -48,17 +50,17 @@ Algumas funções precisam de admin (varredura de rede, SFC/DISM, Defender, etc.
 
 ## 3. Abas da Interface
 
-|| Aba | Ícone | O que faz ||
-||-----|-------|-----------||
-|| **Visão geral** | painel | Nota de saúde do PC (0-100), status de ameaças/hardware/segurança, CPU/RAM/rede, alertas recentes, processos que mais usam CPU ||
-|| **Segurança** | escudo | Antivírus (Defender), firewall, UAC, RDP, SMBv1, Secure Boot, contas administradoras ||
-|| **Hardware** | chip | Discos (S.M.A.R.T.), memória, CPU/GPU, temperatura, sensores reais, erros do sistema ||
-|| **Rede** | globo | Conexões ativas, portas abertas, resumo por processo, portas de pool de mineração ||
-|| **Histórico** | gráfico | Evolução de CPU, RAM, rede, varreduras e métricas ao longo do tempo ||
-|| **Limpeza** | lixeira | Arquivos temporários, pastas maiores, liberar espaço ||
-|| **Manutenção** | ferramenta | Catálogo de tarefas: DNS, IP, rede, SFC, DISM, CHKDSK, winget, Windows Update, MRT, Defender, otimizar disco, Explorer, Store ||
-|| **Relatório** | arquivo | Resumo completo para imprimir ou salvar em PDF ||
-|| **Configurações** | ajustes | Varredura automática, exceções (ignorar), chave VirusTotal, limite de CPU ||
+| Aba | Ícone | O que faz |
+|-----|-------|-----------|
+| **Visão geral** | painel | Nota de saúde do PC (0-100), status de ameaças/hardware/segurança, CPU/RAM/rede, alertas recentes, processos que mais usam CPU |
+| **Segurança** | escudo | Antivírus (Defender), firewall, UAC, RDP, SMBv1, Secure Boot, contas administradoras |
+| **Hardware** | chip | Discos (S.M.A.R.T.), memória, CPU/GPU, temperatura, sensores reais, erros do sistema |
+| **Rede** | globo | Conexões ativas, portas abertas, resumo por processo, portas de pool de mineração |
+| **Histórico** | gráfico | Evolução de CPU, RAM, rede, varreduras e métricas ao longo do tempo |
+| **Limpeza** | lixeira | Arquivos temporários, pastas maiores, liberar espaço |
+| **Manutenção** | ferramenta | Catálogo de tarefas: DNS, IP, rede, SFC, DISM, CHKDSK, winget, Windows Update, MRT, Defender, otimizar disco, Explorer, Store |
+| **Relatório** | arquivo | Resumo completo para imprimir ou salvar em PDF |
+| **Configurações** | ajustes | Varredura automática, exceções (ignorar), chave VirusTotal, limite de CPU |
 
 > Total: **10 abas** (a aba "Início" foi descontinuada; o ponto de entrada é a "Visão geral").
 
@@ -68,7 +70,7 @@ Algumas funções precisam de admin (varredura de rede, SFC/DISM, Defender, etc.
 
 ### 4.1 Verificação completa (Varredura)
 - **O que faz:** Escaneia processos, rede, inicialização do Windows e tarefas agendadas procurando mineradores de criptomoeda e programas suspeitos.
-- **Como usar:** Clique em "Verificar tudo" na tela Início, ou vá em Visão geral > "Verificação completa".
+- **Como usar:** Clique em "Verificação completa" na aba "Visão geral".
 - **Níveis de risco:** ALTO (minerador conhecido/comando de mineração), MEDIO (pasta suspeita, sem assinatura), BAIXO (arquivo assinado em pasta estranha).
 - **Ações sobre cada achado:** Abrir pasta, Encerrar processo, Desativar inicialização, Colocar na quarentena, Adicionar às exceções (ignorar).
 - **VirusTotal:** Se você cadastrar a chave da API em Configurações, o app consulta o VirusTotal por hash SHA-256 de executáveis suspeitos.
@@ -203,7 +205,7 @@ Tarefas disponíveis (executadas em segundo plano com saída ao vivo):
 Abaixo estão as perguntas mais comuns e as respostas que o chatbot deve dar.
 
 ### Q: Como faço uma varredura completa?
-**A:** Vá na aba **Início** e clique em "Verificar tudo", ou abra a aba **Visão geral** e clique no botão "Verificação completa". O app vai escanear processos, rede e inicialização em busca de mineradores e programas suspeitos. Leva alguns segundos.
+**A:** Vá na aba **Visão geral** e clique no botão "Verificação completa". O app vai escanear processos, rede e inicialização em busca de mineradores e programas suspeitos. Leva alguns segundos.
 
 ### Q: O que significam as cores ALTO, MÉDIO e BAIXO?
 **A:** São níveis de risco dos achados da varredura:
@@ -251,30 +253,32 @@ Abaixo estão as perguntas mais comuns e as respostas que o chatbot deve dar.
 
 ## 8. Estrutura de Pastas do Projeto
 
-```
+```text
 AmTechCleaner/
 ├── server.py              # Backend Flask (API + servidor)
 ├── requirements.txt       # Dependências Python
-├── build.bat              # Script de build do executável
-├── iniciar.bat            # Script para rodar em desenvolvimento
-├── .gitignore
+├── .gitignore             # Arquivos ignorados pelo git
+├── .gitattributes         # Configuração de fim de linha
+├── CHANGELOG.md           # Registro de versões e mudanças
+├── MUDANCAS.md            # Mudanças da versão 2.0.0
+├── AmTechCleaner_root.spec  # Spec PyInstaller (caminhos corrigidos, UAC admin)
 ├── config/                # Arquivos do PyInstaller (.spec, .manifest)
-├── core/                  # Pacote Python com 12 módulos
+├── core/                  # Pacote Python com módulos de negócio
 │   ├── __init__.py
 │   ├── __main__.py
 │   ├── auditoria.py       # Log de segurança
 │   ├── auth.py            # Token de sessão + CSRF
-│   ├── caminhos.py        # Pastas do programa (dev vs empacotado)
-│   ├── config.py          # Configurações (config.json, criptografia)
+│   ├── caminhos.py        # Pastas do programa
+│   ├── config.py          # Configurações
 │   ├── cripto.py          # Fernet (chaves cifradas)
 │   ├── db.py              # SQLite (historico.db)
 │   ├── limpeza.py         # Arquivos temporários
-│   ├── correcoes.py       # Correções rápidas (Defender, firewall, UAC...)
+│   ├── correcoes.py       # Correções rápidas
 │   ├── quarentena.py      # Isolar/restaurar/excluir arquivos
-│   ├── saude.py           # Saúde do hardware (discos, RAM, CPU, sensores)
-│   ├── seguranca.py       # Segurança do Windows (Defender, firewall, UAC...)
-│   ├── varredura.py       # Varredura de ameaças + VirusTotal
-│   └── manutencao.py      # Catálogo de tarefas de manutenção
+│   ├── saude.py           # Saúde do hardware
+│   ├── seguranca.py       # Segurança do Windows
+│   ├── varredura.py       # Varredura de ameaças
+│   └── manutencao.py      # Tarefas de manutenção
 ├── data/                  # historico.db (movido da raiz)
 ├── docs/                  # Documentação (este arquivo)
 ├── scripts/               # build.bat, iniciar.bat
@@ -283,18 +287,18 @@ AmTechCleaner/
 │   │   ├── App.jsx        # Componente principal (rotas/abas)
 │   │   ├── styles.css     # Estilos (dark/light mode)
 │   │   ├── api.js         # Cliente da API (auth, CSRF)
-│   │   ├── ui.jsx         # Componentes de UI (Card, Tag, Metrica, Grafico...)
+│   │   ├── ui.jsx         # Componentes de UI
 │   │   ├── icons.jsx      # Ícones SVG (inclui sol, lua, fechar)
 │   │   ├── Avatar.jsx     # Avatar do assistente (logo AmTechBot, olho segue mouse)
 │   │   ├── Assistente.jsx # Modo ajuda + avatar no slot da marca
-│   │   ├── abas/          # 10 páginas por aba (Visao, Seguranca, Hardware... sem Inicio)
-│   │   ├── slots.js       # Registro de slots do avatar (mantido, usado por Assistente.jsx)
-│   │   └── ...            # (Inicio.jsx e orbita.js removidos: não importados por ninguém)
-│   ├── dist/              # Build compilado (servido pelo Flask)
-│   ├── package.json       # @vitejs/plugin-react ^6.3.0, vitest ^4.1.12 (Vite 8)
+│   │   ├── abas/          # 10 páginas por aba (sem Início)
+│   │   ├── slots.js       # Registro de slots do avatar
+│   │   └── ...            # (Inicio.jsx e orbita.js removidos)
+│   ├── dist/              # Build compilado
+│   ├── package.json       # @vitejs/plugin-react ^6.3.0, vitest ^4.1.12
 │   └── vite.config.js
 ├── dist/                  # Executável gerado (AmTechCleaner.exe)
-└── build/                 # Arquivos intermediários do PyInstaller (apagado após build)
+└── .github/               # CI/CD e templates
 ```
 
 ---

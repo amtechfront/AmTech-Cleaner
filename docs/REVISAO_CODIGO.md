@@ -10,52 +10,51 @@ Versao: 1.0 (producao)
 ================================================================================
 
 AmTechCleaner/
-├── AmTechCleaner.manifest        # Manifesto UAC (requireAdministrator)
-├── AmTechCleaner.spec            # Spec PyInstaller (build C:)
-├── AmTechCleaner_D.spec          # Spec PyInstaller (build D:, distpath externo)
-├── build.bat                     # Script de build do executavel
-├── iniciar.bat                   # Execucao em desenvolvimento
-├── requirements.txt              # flask, psutil, pyinstaller, cryptography
-├── .gitignore                    # Ignora cache, build, dist, banco, config, *.key
-├── REVISAO_CODIGO.md             # Este arquivo
-├── REVISAO_SEGURANCA.md          # Revisao de seguranca
-├── server.py                     # Ponto de entrada Flask (API + interface)
-├── assets/icone.ico              # Icone do aplicativo
-├── historico.db                  # Banco SQLite (gerado em tempo de execucao)
-├── config.json                   # Configuracoes (gerado em tempo de execucao)
-├── core/                         # Pacote com toda a logica de negocio
-│   ├── __init__.py               # Exporta todos os submódulos
-│   ├── __main__.py               # Permite `python -m core`
-│   ├── auditoria.py              # Logs de seguranca (quem executou o que)
-│   ├── auth.py                   # Token de sessao + CSRF (padrao AmTechBot)
-│   ├── caminhos.py               # Pastas do programa
-│   ├── config.py                 # Configuracoes em config.json (chaves cifradas)
-│   ├── cripto.py                 # Criptografia Fernet (dados sensiveis)
-│   ├── db.py                     # Banco SQLite (WAL mode)
-│   ├── limpeza.py                # Limpeza de temporarios (2 etapas, IDADE_MIN cfg)
-│   ├── correcoes.py              # Corrigicoes automaticas Windows
-│   ├── quarentena.py             # Isolar/restaurar/excluir (validacao de caminho)
-│   ├── saude.py                  # Verificacao de hardware
-│   ├── seguranca.py              # Seguranca Windows
-│   ├── varredura.py              # Varredura de ameacas + VirusTotal
-│   └── manutencao.py             # Tarefas Windows (timeout, callback explicito)
-├── frontend/                     # Frontend React
+├── AmTechCleaner_root.spec   # Spec PyInstaller (caminhos corrigidos, UAC admin)
+├── scripts/
+│   ├── build.bat             # Script de build do executável
+│   └── iniciar.bat           # Execução em desenvolvimento
+├── requirements.txt          # flask, psutil, pyinstaller, cryptography
+├── .gitignore                # Ignora cache, build, dist, banco, config, *.key
+├── .gitattributes            # Configuração de fim de linha
+├── REVISAO_CODIGO.md         # Este arquivo
+├── REVISAO_SEGURANCA.md      # Revisão de segurança
+├── server.py                 # Ponto de entrada Flask (API + interface)
+├── assets/icone.ico          # Ícone do aplicativo
+├── .env                      # Variáveis de ambiente (chaves, NÃO commitar)
+├── core/                     # Pacote com toda a lógica de negócio
+│   ├── __init__.py           # Exporta todos os submódulos
+│   ├── __main__.py           # Permite `python -m core`
+│   ├── auditoria.py          # Logs de segurança
+│   ├── auth.py               # Token de sessão + CSRF
+│   ├── caminhos.py           # Pastas do programa
+│   ├── config.py             # Configurações
+│   ├── cripto.py             # Criptografia Fernet
+│   ├── db.py                 # Banco SQLite (WAL mode)
+│   ├── limpeza.py            # Limpeza de temporários
+│   ├── correcoes.py          # Correções automáticas Windows
+│   ├── quarentena.py         # Isolar/restaurar/excluir
+│   ├── saude.py              # Verificação de hardware
+│   ├── seguranca.py          # Segurança Windows
+│   ├── varredura.py          # Varredura de ameaças
+│   └── manutencao.py         # Tarefas Windows
+├── frontend/                 # Frontend React
 │   ├── src/
-│   │   ├── App.jsx               # Layout principal + toggle de tema
-│   │   ├── api.js                # Cliente API (auth, CSRF, retry 401/403/429)
-│   │   ├── styles.css            # Dark mode + light mode (variaveis CSS)
-│   │   ├── hooks.js              # useVivo, useAlertas
-│   │   ├── ui.jsx                # Componentes reutilizaveis
-│   │   ├── icons.jsx             # Ícones SVG (inclui sol, lua, fechar)
-│   │   ├── Avatar.jsx            # Avatar do assistente (olho segue mouse, arco gira)
-│   │   ├── Assistente.jsx        # Avatar assistente + modo ajuda (usa slots.js)
-│   │   ├── abas/                 # 10 abas (visao, seguranca, hardware... sem inicio)
-│   │   ├── slots.js              # Registro de slots (mantido, usado por Assistente.jsx)
-│   │   └── ...                   # (Inicio.jsx e orbita.js removidos: não importados)
-│   ├── dist/                     # Build compilado (gerado pelo npm run build)
+│   │   ├── App.jsx           # Layout principal + toggle de tema
+│   │   ├── api.js            # Cliente API (auth, CSRF, retry 401/403/429)
+│   │   ├── styles.css        # Dark mode + light mode
+│   │   ├── hooks.js          # useVivo, useAlertas
+│   │   ├── ui.jsx            # Componentes reutilizáveis
+│   │   ├── icons.jsx         # Ícones SVG (inclui sol, lua, fechar)
+│   │   ├── Avatar.jsx        # Avatar do assistente
+│   │   ├── Assistente.jsx    # Avatar assistente + modo ajuda
+│   │   ├── abas/             # 10 abas (sem Início)
+│   │   ├── slots.js          # Registro de slots (mantido)
+│   │   └── ...               # (Inicio.jsx e orbita.js removidos)
+│   ├── dist/                 # Build compilado
 │   ├── package.json
 │   └── vite.config.js
-└── dist/AmTechCleaner.exe        # Executavel gerado (no D: em producao)
+├── dist/AmTechCleaner.exe    # Executável gerado
 
 ================================================================================
 2. MODULARIZACAO REALIZADA
@@ -154,7 +153,7 @@ Verificacao: py_compile passou em todos os 14 arquivos Python.
   - varredura.py: amostra_seg reduzido de 6s para 2s (varredura mais rapida)
   - requirements.txt: linha 1 corrompida (`car# ===== Core =====`) corrigida
   - server.py: removido import sem uso `signal` (linha 400) e `json` (linha 979)
-  - core/manutencao.py: removido `global ATIVO` inutile em _executar()
+  - core/manutencao.py: removido `global ATIVO` desnecessário em _executar()
   - config/AmTechCleaner.spec: pathex corrigido para ".."; criado AmTechCleaner_root.spec na raiz
   - Mestre.key e session.key regeneradas; .env criado com AMTECH_CHAVE_MESTRE e AMTECH_CHAVE_SESSION
   - .env adicionado ao .gitignore
@@ -166,15 +165,15 @@ Verificacao: py_compile passou em todos os 14 arquivos Python.
 Desenvolvimento:
   iniciar.bat
 
-Producao (executavel):
+Produção (executável):
   py -m pip install -r requirements.txt
-  cd frontend && npm install && npm run build && cd ..
-  py -m PyInstaller --noconfirm --clean AmTechCleaner_D.spec
-  Executavel em: D:\AmTechCleaner_build\AmTechCleaner.exe
+  cd frontend && npm install --legacy-peer-deps && npm run build && cd ..
+  py -m PyInstaller --noconfirm --clean AmTechCleaner_root.spec
+  Executável em: dist\AmTechCleaner.exe
 
 Manual (terminal):
   py -m pip install -r requirements.txt
-  cd frontend && npm install && npm run build && cd ..
+  cd frontend && npm install --legacy-peer-deps && npm run build && cd ..
   py server.py
 
 ================================================================================

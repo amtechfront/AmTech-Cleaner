@@ -21,7 +21,7 @@ Não para abrir, mas sim para várias funções: varredura de rede, SFC/DISM, De
 É uma pontuação baseada em três verificações: ameaças (varredura), hardware e segurança do Windows. 85 ou mais = tudo certo. 60 a 84 = precisa de atenção. Abaixo de 60 = ação necessária.
 
 **Como faço uma varredura completa?**
-Vá na aba Início e clique em "Verificar tudo", ou abra a aba Visão geral e clique em "Verificação completa". O app escaneia processos, rede e inicialização em busca de mineradores e programas suspeitos.
+**A:** Abra a aba **Visão geral** e clique em "Verificação completa". O app escaneia processos, rede e inicialização em busca de mineradores e programas suspeitos.
 
 **O que significam ALTO, MÉDIO e BAIXO?**
 São níveis de risco dos achados:

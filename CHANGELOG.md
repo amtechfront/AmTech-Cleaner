@@ -107,21 +107,21 @@ e este projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/
 - [ ] Marketplace de plugins
 - [ ] Integração com SIEM (Splunk, ELK, etc.)
 
-### Ferramentas Profissionais (planejado v2.0.0+)
+### Ferramentas Profissionais (planejado para o futuro)
 
-|| Camada | Ferramenta | Justificativa ||
-||--------|-----------|---------------||
-|| Backend | FastAPI + Python 3.14 | Async, tipo estático, documentação automática ||
-|| Frontend | React + TypeScript + Vite | Tipo estático, build rápido, ecossistema vasto ||
-|| Banco | PostgreSQL 16 | Relacional, ACID, ecossistema maduro ||
-|| ORM | SQLAlchemy 2.0 | Mapeamento objeto-relacional robusto ||
-|| Migrações | Alembic | Versionamento de schema ||
-|| Autenticação | JWT + Refresh Tokens | Stateless, escalável ||
-|| Hash de senha | bcrypt | Seguro, amplamente auditado ||
-|| Testes | pytest + vitest | Cobertura de backend e frontend ||
-|| Container | Docker + Docker Compose | Reprodutibilidade de ambiente ||
-|| CI/CD | GitHub Actions | Integração com repositório ||
-|| Segurança | pip-audit, npm audit | Detecção de vulnerabilidades ||
-|| Documentação | OpenAPI/Swagger | Documentação automática da API ||
-|| Logs | Structlog + Loki | Logs estruturados ||
-|| Métricas | Prometheus + Grafana | Observabilidade ||
+| Camada | Ferramenta | Justificativa |
+|--------|-----------|---------------|
+| Backend | FastAPI + Python 3.14 | Async, tipo estático, documentação automática |
+| Frontend | React + TypeScript + Vite | Tipo estático, build rápido, ecossistema vasto |
+| Banco | PostgreSQL 16 | Relacional, ACID, ecossistema maduro |
+| ORM | SQLAlchemy 2.0 | Mapeamento objeto-relacional robusto |
+| Migrações | Alembic | Versionamento de schema |
+| Autenticação | JWT + Refresh Tokens | Stateless, escalável |
+| Hash de senha | bcrypt | Seguro, amplamente auditado |
+| Testes | pytest + vitest | Cobertura de backend e frontend |
+| Container | Docker + Docker Compose | Reprodutibilidade de ambiente |
+| CI/CD | GitHub Actions | Integração com repositório |
+| Segurança | pip-audit, npm audit | Detecção de vulnerabilidades |
+| Documentação | OpenAPI/Swagger | Documentação automática da API |
+| Logs | Structlog + Loki | Logs estruturados |
+| Métricas | Prometheus + Grafana | Observabilidade |
