@@ -12,11 +12,11 @@ Ele roda apenas em `localhost` (superfície de ataque limitada) e executa açõe
 
 Este projeto adota **Versionamento Semântico (SemVer)**: `MAJOR.MINOR.PATCH`
 
-| Versão | Status | Data | Descrição |
-|--------|--------|------|-----------|
-| **2.0.0** | Em desenvolvimento | — | Arquitetura profissional, login de usuário, banco de dados relacional, JWT |
-| **1.0.0** | Estável | 28/11/2026 | Versão inicial com varredura, saúde, segurança, limpeza, quarentena, manutenção |
-| **0.1.0** | Planejado | — | Roadmap: autenticação, PostgreSQL, monitoramento em tempo real, API pública |
+|| Versão | Status | Data | Descrição ||
+||--------|--------|------|-----------||
+|| **2.0.0** | Lançada | 29/11/2026 | Avatar reescrito, modo ajuda, tema claro, backend corrigido, segurança de chaves, executável PyInstaller ||
+|| **1.0.0** | Estável | 28/11/2026 | Versão inicial com varredura, saúde, segurança, limpeza, quarentena, manutenção ||
+|| **0.1.0** | Planejado | — | Roadmap: autenticação, PostgreSQL, monitoramento em tempo real, API pública ||
 
 ## 🚀 Funcionalidades
 
@@ -53,7 +53,24 @@ Este projeto adota **Versionamento Semântico (SemVer)**: `MAJOR.MINOR.PATCH`
 - **Backend corrigido** — `schtasks` com timeout para não travar a varredura completa; `requirements.txt` corrigido (linha 1 corrompida); imports sem uso removidos em `server.py` e `core/manutencao.py`
 - **Segurança de chaves** — novas `mestre.key` e `session.key` geradas, `.env` com `AMTECH_CHAVE_MESTRE` e `AMTECH_CHAVE_SESSION`, ambos no `.gitignore`
 
-### Versão 2.0.0 (Roadmap - Em desenvolvimento)
+### Versão 2.0.0 (Lançada - 29/11/2026)
+
+Já entregue:
+- **Avatar animado do AmTechBot** — SVG direto com íris, olho que segue o mouse, arco que gira quando o app está trabalhando, brilho na cor do estado
+- **Avatar no menu lateral** — botão do avatar dentro do slot da marca, ponto verde quando o modo ajuda está ligado
+- **Modo ajuda** — clique no avatar para ligar/desligar; balão explicativo ao passar o mouse
+- **Ícones sol/lua e fechar** — ícones SVG novos no tema toggle
+- **Badge de alertas não lidos** — aparece na aba "Visão geral"
+- **Título da aba dinâmico** — muda conforme a seção selecionada
+- **Aviso de falhas** — aviso vermelho quando parte da verificação completa falhar
+- **Tema claro com contraste** — botão principal com texto legível, ícones visíveis
+- **Foco visível (teclado)** — outline em itens focados via teclado
+- **Esqueleto de carregamento** — placeholder enquanto os dados não chegam
+- **Faixa de cor nos cartões de status** — borda esquerda colorida (ok/atencao/critico)
+- **Backend corrigido** — `schtasks` com timeout para não travar a varredura completa; `requirements.txt` corrigido; imports sem uso removidos
+- **Segurança de chaves** — novas `mestre.key` e `session.key`, `.env` com `AMTECH_CHAVE_MESTRE` e `AMTECH_CHAVE_SESSION`, ambos no `.gitignore`
+
+#### Roadmap futuro (pós 2.0.0)
 
 - [ ] Sistema de autenticação de usuários (login, cadastro, recuperação de senha)
 - [ ] Autenticação JWT com refresh tokens
@@ -139,22 +156,61 @@ O rate limiting (30 req/min) é aplicado **apenas em pontos críticos** da API:
 └─────────────────────────────────────────────────────────────┘
 ```
 
-### Stack Tecnológica
+### Stack Tecnológica (atual)
 
-| Camada | Ferramenta |
-|--------|-----------|
-| Backend | FastAPI + Python 3.14 |
-| Frontend | React + TypeScript + Vite |
-| Banco | PostgreSQL 16 |
-| ORM | SQLAlchemy 2.0 |
-| Migrações | Alembic |
-| Autenticação | JWT + Refresh Tokens |
-| Hash de senha | bcrypt |
-| Testes | pytest + vitest |
-| Container | Docker + Docker Compose |
-| CI/CD | GitHub Actions |
-| Segurança | pip-audit, npm audit |
-| Documentação | OpenAPI/Swagger |
+|| Camada | Ferramenta ||
+||--------|-----------||
+|| Backend | Flask + Python 3.14 ||
+|| Frontend | React + Vite (JavaScript/JSX) ||
+|| Banco | SQLite (WAL mode) ||
+|| Empacotamento | PyInstaller (UAC admin) ||
+|| Testes | pyflakes (backend), vitest (frontend, não há testes ainda) ||
+|| Segurança | pip-audit, Fernet (criptografia), CSRF, rate limiting ||
+|| Documentação | Markdown (README, CHANGELOG, docs/) ||
+
+### Arquitetura Alvo (futuro — pós 2.0.0)
+
+```text
+┌─────────────────────────────────────────────────────────────┐
+│              Frontend (React + TypeScript + Vite)           │
+│  Login  │  Dashboard  │  Configurações  │  Relatórios      │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                 API Gateway (FastAPI/Flask)                 │
+│  Auth (JWT)  │  Varredura  │  Manutenção  │  Relatórios    │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│              Camada de Serviço + Repositório                │
+│  Usuários  │  Varreduras  │  Alertas  │  Auditoria         │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                    Banco de Dados (PostgreSQL)              │
+│  users  │  roles  │  scans  │  findings  │  audit_log      │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Stack Tecnológica (planejado para o futuro)
+
+|| Camada | Ferramenta | Justificativa ||
+||--------|-----------|---------------||
+|| Backend | FastAPI + Python 3.14 | Async, tipo estático, documentação automática ||
+|| Frontend | React + TypeScript + Vite | Tipo estático, build rápido, ecossistema vasto ||
+|| Banco | PostgreSQL 16 | Relacional, ACID, ecossistema maduro ||
+|| ORM | SQLAlchemy 2.0 | Mapeamento objeto-relacional robusto ||
+|| Migrações | Alembic | Versionamento de schema ||
+|| Autenticação | JWT + Refresh Tokens | Stateless, escalável ||
+|| Hash de senha | bcrypt | Seguro, amplamente auditado ||
+|| Testes | pytest + vitest | Cobertura de backend e frontend ||
+|| Container | Docker + Docker Compose | Reprodutibilidade de ambiente ||
+|| CI/CD | GitHub Actions | Integração com repositório ||
+|| Segurança | pip-audit, npm audit | Detecção de vulnerabilidades ||
+|| Documentação | OpenAPI/Swagger | Documentação automática da API ||
 
 ## 📦 Instalação em desenvolvimento
 
@@ -188,36 +244,67 @@ O painel abrirá em: **http://127.0.0.1:5050**
 
 ```bash
 # No Windows, execute como administrador
-py -m PyInstaller config/AmTechCleaner.spec
+py -m pip install -r requirements.txt
+
+# Compile o frontend
+cd frontend
+rm -f package-lock.json
+npm install --legacy-peer-deps
+npm run build
+cd ..
+
+# Gere o executável (PyInstaller com manifesto de administrador)
+py -m PyInstaller --noconfirm --clean AmTechCleaner_root.spec
 ```
 
 O executável será gerado em `dist/AmTechCleaner.exe`.
 
+> Nota: o arquivo `AmTechCleaner_root.spec` fica na raiz do projeto (o `config/AmTechCleaner.spec` original tinha o `pathex` apontando para o diretório errado). O manifesto de administrador (UAC) já está embutido via `uac_admin=True`.
+
 ## 📁 Estrutura do projeto
 
-```
+```text
 AmTechCleaner/
-├── server.py                 # Servidor Flask principal (v2.0.0)
+├── server.py                 # Servidor Flask principal
 ├── requirements.txt          # Dependências Python
 ├── .gitignore                # Arquivos ignorados pelo git
+├── .env                      # Variáveis de ambiente (chaves, NÃO commitar)
 ├── .gitattributes            # Configuração de fim de linha
 ├── CHANGELOG.md              # Registro de versões e mudanças
-├── config/                   # Configurações do PyInstaller
+├── MUDANCAS.md               # Mudanças da versão 2.0.0
+├── AmTechCleaner_root.spec   # Spec PyInstaller (caminhos corrigidos, UAC admin)
+├── config/                   # Configurações do PyInstaller (spec original)
 ├── core/                     # Lógica de negócio Python
 │   ├── auth.py               # Autenticação e CSRF
-│   ├── config.py             # Configurações
-│   ├── db.py                 # Banco SQLite
+│   ├── caminhos.py           # Pastas do programa
+│   ├── config.py             # Configurações (config.json, criptografia)
+│   ├── cripto.py             # Fernet (chaves cifradas)
+│   ├── db.py                 # Banco SQLite (WAL mode)
 │   ├── limpeza.py            # Limpeza de temporários
-│   ├── manutencao.py         # Manutenção do Windows
+│   ├── correcoes.py          # Correções rápidas (Defender, firewall, UAC...)
 │   ├── quarentena.py         # Quarentena de arquivos
 │   ├── saude.py              # Verificação de hardware
 │   ├── seguranca.py          # Segurança do Windows
-│   └── varredura.py          # Varredura de ameaças
+│   ├── varredura.py          # Varredura de ameaças
+│   └── manutencao.py         # Manutenção do Windows
+├── data/                     # historico.db (banco SQLite)
+├── docs/                     # Documentação
 ├── frontend/                 # Interface React + Vite
 │   ├── src/
+│   │   ├── App.jsx           # Componente principal (rotas/abas)
+│   │   ├── styles.css        # Estilos (dark/light mode)
+│   │   ├── api.js            # Cliente da API (auth, CSRF)
+│   │   ├── ui.jsx            # Componentes de UI
+│   │   ├── icons.jsx         # Ícones SVG (inclui sol, lua, fechar)
+│   │   ├── Avatar.jsx        # Avatar do assistente (olho segue mouse)
+│   │   ├── Assistente.jsx    # Modo ajuda + avatar
+│   │   ├── abas/             # 10 abas (sem Início)
+│   │   └── slots.js          # Registro de slots (mantido)
+│   ├── dist/                 # Build compilado
+│   ├── package.json          # @vitejs/plugin-react ^6.3.0, vitest ^4.1.12
 │   └── vite.config.js
-├── docs/                     # Documentação
-├── scripts/                  # Scripts auxiliares
+├── dist/                     # Executável gerado (AmTechCleaner.exe)
+├── scripts/                  # Scripts auxiliares (iniciar.bat, build.bat)
 └── .github/                  # CI/CD e templates
     ├── workflows/ci.yml      # Pipeline CI/CD
     ├── dependabot.yml        # Atualizações automáticas
@@ -257,11 +344,15 @@ AmTechCleaner/
 
 ## 🌍 Variáveis de ambiente
 
-| Variável | Descrição | Padrão |
-|----------|-----------|--------|
-| `AMTECH_SEM_ADMIN` | Desativa elevação automática de admin | Não definido |
-| `AMTECH_NO_ADMIN` | Desativa elevação automática de admin | Não definido |
-| `APPDATA` | Pasta de dados do Windows | Padrão do Windows |
+|| Variável | Descrição | Padrão ||
+||----------|-----------|--------||
+|| `AMTECH_CHAVE_MESTRE` | Chave mestra para criptografia de dados sensíveis (Fernet) | Gerada em `core/mestre.key` ||
+|| `AMTECH_CHAVE_SESSION` | Chave de sessão para tokens de autenticação | Gerada em `core/session.key` ||
+|| `AMTECH_SEM_ADMIN` | Desativa elevação automática de admin | Não definido ||
+|| `AMTECH_NO_ADMIN` | Desativa elevação automática de admin | Não definido ||
+|| `APPDATA` | Pasta de dados do Windows | Padrão do Windows ||
+
+> As chaves `mestre.key` e `session.key` são geradas automaticamente na primeira execução se não existirem. Elas são sensíveis — nunca as commite. Elas já estão no `.gitignore`.
 
 ## 🔄 CI/CD e Segurança
 
