@@ -21,7 +21,8 @@ e este projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/
 - Variáveis CSS `--on-ac` e `--sombra-btn` para texto sobre gradiente de destaque
 - Animações reduzidas para `prefers-reduced-motion: reduce`
 - Arquivo `.env` com `AMTECH_CHAVE_MESTRE` e `AMTECH_CHAVE_SESSION` (no `.gitignore`)
-- Novas chaves `mestre.key` e `session.key` geradas (backup em `chaves_backup_2026-11-29/`)
+- Novas chaves `mestre.key`, `session.key` e `pepper.key` geradas (backup em `chaves_backup_2026-11-29/`)
+- **Criptografia migrada de Fernet puro para Argon2id + salt + pepper + Fernet**: a chave mestre é derivada via Argon2id (KDF) e usada com Fernet para cifrar/descifrar dados sensíveis
 
 ### Alterado
 - `src/App.jsx`: `nav` com `aria-label`, botões com `aria-current`, tema toggle usa `Icone` sol/lua, `div.pagina` com animação de troca de aba, `document.title` dinâmico
@@ -50,9 +51,10 @@ e este projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/
 - Nenhum arquivo de teste no projeto (vitest roda mas não encontra testes)
 
 ### Segurança
-- `mestre.key` e `session.key` regeneradas; backup dos originais mantido
+- `mestre.key`, `session.key` e `pepper.key` regenerados; backup dos originais mantido
+- **Criptografia: Fernet puro substituído por Argon2id + salt + pepper + Fernet** — a chave mestre é derivada via Argon2id e usada com Fernet; sem o `pepper.key` não é possível descriptografar nada
 - `.env` adicionado ao `.gitignore` para não versionar chaves
-- `mestre.key` e `session.key` com permissão 600
+- `mestre.key`, `session.key` e `pepper.key` com permissão 600
 
 ## [1.0.0] - 28/11/2026
 

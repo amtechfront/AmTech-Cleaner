@@ -47,7 +47,7 @@ Este projeto adota **Versionamento Semântico (SemVer)**: `MAJOR.MINOR.PATCH`
 - **Esqueleto de carregamento** — placeholder enquanto os dados não chegam
 - **Faixa de cor nos cartões de status** — borda esquerda colorida (ok/atencao/critico)
 - **Backend corrigido** — `schtasks` com timeout para não travar a varredura completa; `requirements.txt` corrigido; imports sem uso removidos
-- **Segurança de chaves** — novas `mestre.key` e `session.key`, `.env` com `AMTECH_CHAVE_MESTRE` e `AMTECH_CHAVE_SESSION`, ambos no `.gitignore`
+- **Segurança de chaves** — novas `mestre.key`, `session.key` e `pepper.key` geradas com **Argon2id + salt + pepper**. A chave mestre e o token de sessao são derivados via Argon2id (KDF) e depois cifrados com Fernet. `.env` com `AMTECH_CHAVE_MESTRE` e `AMTECH_CHAVE_SESSION`, ambos no `.gitignore`.
 
 ### Roadmap futuro (pós 2.0.0)
 
@@ -66,15 +66,16 @@ Este projeto adota **Versionamento Semântico (SemVer)**: `MAJOR.MINOR.PATCH`
 
 ### Implementado
 
-- Token de sessão obrigatório em requisições mutantes
+- Token de sessao obrigatorio em requisicoes mutantes
 - CSRF: token no body + header `X-CSRFToken`
 - Rate limiting por IP (30 req/min) — apenas em pontos críticos
 - Validação de `Origin`/`Referer`
-- Chave VirusTotal criptografada (Fernet)
+- **Chave VirusTotal criptografada (Fernet com chave derivada via Argon2id + salt + pepper)**
 - Graceful shutdown
 - Cabeçalhos de segurança HTTP
 - Auditoria de ações (log + SQLite)
 - WAL mode no SQLite
+- **Pepper secreto armazenado em `core/pepper.key` (permissão 600)**
 
 ### Planejado (futuro)
 
@@ -141,7 +142,7 @@ Endpoints com rate limiting:
 | Banco | SQLite (WAL mode) |
 | Empacotamento | PyInstaller (UAC admin) |
 | Testes | pyflakes (backend), vitest (frontend, sem testes ainda) |
-| Segurança | pip-audit, Fernet (criptografia), CSRF, rate limiting |
+| Segurança | pip-audit, Fernet (criptografia), Argon2id (KDF), CSRF, rate limiting |
 | Documentação | Markdown (README, CHANGELOG, docs/) |
 
 ### Stack Tecnológica (planejado para o futuro)
@@ -227,7 +228,7 @@ AmTechCleaner/
 │   ├── auth.py               # Autenticação e CSRF
 │   ├── caminhos.py           # Pastas do programa
 │   ├── config.py             # Configurações (config.json, criptografia)
-│   ├── cripto.py             # Fernet (chaves cifradas)
+│   ├── cripto.py             # Fernet (chaves cifradas, derivação via Argon2id)
 │   ├── db.py                 # Banco SQLite (WAL mode)
 │   ├── limpeza.py            # Limpeza de temporários
 │   ├── correcoes.py          # Correções rápidas (Defender, firewall, UAC...)
@@ -248,10 +249,10 @@ AmTechCleaner/
 │   │   ├── Avatar.jsx        # Avatar do assistente (olho segue mouse)
 │   │   ├── Assistente.jsx    # Modo ajuda + avatar
 │   │   ├── abas/             # 10 abas (sem Início)
-│   │   └── slots.js          # Registro de slots (mantido)
-│   ├── dist/                 # Build compilado
-│   ├── package.json          # @vitejs/plugin-react ^6.3.0, vitest ^4.1.12
-│   └── vite.config.js
+│   │   ├── slots.js          # Registro de slots (mantido)
+│   │   ├── dist/             # Build compilado
+│   │   ├── package.json          # @vitejs/plugin-react ^6.3.0, vitest ^4.1.12
+│   │   └── vite.config.js
 ├── dist/                     # Executável gerado (AmTechCleaner.exe)
 ├── scripts/                  # Scripts auxiliares (iniciar.bat, build.bat)
 └── .github/                  # CI/CD e templates
@@ -295,13 +296,15 @@ AmTechCleaner/
 
 | Variável | Descrição | Padrão |
 |----------|-----------|--------|
-| `AMTECH_CHAVE_MESTRE` | Chave mestra para criptografia de dados sensíveis (Fernet) | Gerada em `core/mestre.key` |
+| `AMTECH_CHAVE_MESTRE` | Chave mestra para criptografia de dados sensíveis (Fernet, derivada via Argon2id) | Gerada em `core/mestre.key` |
 | `AMTECH_CHAVE_SESSION` | Chave de sessão para tokens de autenticação | Gerada em `core/session.key` |
 | `AMTECH_SEM_ADMIN` | Desativa elevação automática de admin | Não definido |
 | `AMTECH_NO_ADMIN` | Desativa elevação automática de admin | Não definido |
 | `APPDATA` | Pasta de dados do Windows | Padrão do Windows |
 
-> As chaves `mestre.key` e `session.key` são geradas automaticamente na primeira execução se não existirem. Elas são sensíveis — nunca as commite. Elas já estão no `.gitignore`.
+> As chaves `mestre.key`, `session.key` e `pepper.key` são geradas automaticamente na primeira execução se não existirem. Elas são sensíveis — nunca as commite. Elas já estão no `.gitignore` (via `*.key`).
+>
+> **Como funciona a criptografia:** a chave mestre é derivada via **Argon2id** (KDF) a partir de um `pepper` secreto + `salt` aleatório por operação. Essa chave derivada é usada com **Fernet** para cifrar/descifrar os dados reais. Mesmo que o disco seja copiado, sem o `pepper.key` não é possível derivar a chave e descriptografar nada.
 
 ## 🔄 CI/CD e Segurança
 

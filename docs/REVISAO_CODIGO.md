@@ -153,10 +153,12 @@ Verificacao: py_compile passou em todos os 14 arquivos Python.
   - varredura.py: amostra_seg reduzido de 6s para 2s (varredura mais rapida)
   - requirements.txt: linha 1 corrompida (`car# ===== Core =====`) corrigida
   - server.py: removido import sem uso `signal` (linha 400) e `json` (linha 979)
-  - core/manutencao.py: removido `global ATIVO` desnecessário em _executar()
+  - core/manutencao.py: removido `global ATIVO` desnecessario em _executar()
   - config/AmTechCleaner.spec: pathex corrigido para ".."; criado AmTechCleaner_root.spec na raiz
-  - Mestre.key e session.key regeneradas; .env criado com AMTECH_CHAVE_MESTRE e AMTECH_CHAVE_SESSION
+  - Mestre.key, session.key e pepper.key regenerados; .env criado com AMTECH_CHAVE_MESTRE e AMTECH_CHAVE_SESSION
   - .env adicionado ao .gitignore
+  - core/cripto.py: reescrito para Argon2id + salt + pepper + Fernet
+    (substitui Fernet puro; chave mestre derivada via Argon2id KDF)
 
 ================================================================================
 5. COMO BUILDAR E EXECUTAR

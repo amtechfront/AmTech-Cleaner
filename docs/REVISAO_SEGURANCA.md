@@ -88,17 +88,19 @@ Recomendacao pendente:
 5. CRIPTOGRAFIA DE DADOS SENSIVEIS (implementado)
 ================================================================================
 
-5.1 Chave VirusTotal criptografada (Fernet)
--------------------------------------------
-- core/cripto.py: criptografia simetrica autenticada (AES-128 CBC + HMAC-SHA256)
-  via cryptography.Fernet. Chave mestra gerada uma vez e salva em mestre.key
-  (permissao 600).
+5.1 Chave VirusTotal criptografada (Argon2id + Fernet)
+-------------------------------------------------------
+- core/cripto.py: criptografia simetrica autenticada (Fernet/AES-128 CBC + HMAC-SHA256)
+  com a chave mestre derivada via Argon2id (KDF) a partir de pepper + salt.
+- core/cripto.py: pepper secreto armazenado em core/pepper.key (permissao 600).
+  Salt aleatorio gerado por operacao e armazenado junto aos dados cifrados.
 - core/config.py: virustotal_key_enc armazena a chave criptografada. A chave pura
   nao e mais gravada em disco. publica() nao expoe a chave ao navegador.
 
 5.2 Token de sessao cifrado
 ---------------------------
-- core/auth.py: token de sessao armazenado cifrado em session.key (permissao 600).
+- core/auth.py: token de sessao armazenado cifrado em session.key (permissao 600)
+  usando a mesma derivacao Argon2id + pepper + salt + Fernet.
 
 5.3 Banco SQLite
 ----------------
