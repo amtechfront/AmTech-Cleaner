@@ -234,6 +234,28 @@ Os resultados estão na aba **Actions** do GitHub.
 
 > **Nota:** O job `build-and-test` usa um loop `for f in core/*.py; do python -m py_compile "$f"; done` para compatibilidade com runners Linux do GitHub Actions.
 
+### Rate Limiting
+
+O rate limiting (30 req/min) é aplicado **apenas em pontos críticos** da API:
+
+| Endpoint | Método | Rate Limit |
+|----------|--------|------------|
+| `/api/session/token` | POST | ✅ Sim |
+| `/api/csrf` | POST | ✅ Sim |
+| `/api/config` | POST | ✅ Sim |
+| `/api/acao` | POST | ✅ Sim |
+| `/api/corrigir` | POST | ✅ Sim |
+| `/api/quarentena` | POST | ✅ Sim |
+| `/api/manutencao` | POST | ✅ Sim |
+| `/api/limpeza` | POST | ✅ Sim |
+| `/api/vt` | POST | ✅ Sim |
+| `/api/chat` | POST | ✅ Sim |
+| `/api/sair` | POST | ✅ Sim |
+| `/api/token/renovar` | POST | ✅ Sim |
+| `/api/restaurar` | POST | ✅ Sim |
+
+**Endpoints de leitura (scan, saude, rede, alertas, histórico, config GET) ficam livres** - varreduras de ameaças não são bloqueadas pelo rate limit.
+
 ### Padrão de Commits (Conventional Commits)
 
 ```
