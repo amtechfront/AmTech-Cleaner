@@ -82,7 +82,7 @@ def assinaturas(caminhos):
 
 
 # ---------- varredura ----------
-def varrer(cfg, amostra_seg=6):
+def varrer(cfg, amostra_seg=2):
     limite = cfg.get("limite_cpu", 60)
     ignorar = [i.lower() for i in cfg.get("ignorar", [])]
     achados, cands = [], []
@@ -177,12 +177,13 @@ def varrer(cfg, amostra_seg=6):
     try:
         saida = subprocess.run(["schtasks", "/query", "/fo", "csv", "/v"], capture_output=True,
                                text=True, errors="ignore",
-                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                               timeout=10).stdout
         for linha in saida.splitlines():
             baixo = linha.lower()
             if any(n in baixo for n in NOMES_SUSPEITOS) or any(k in baixo for k in PALAVRAS_CMD):
                 novo("ALTO", "tarefa", f"Tarefa agendada suspeita: {linha[:180]}")
-    except OSError:
+    except (OSError, subprocess.TimeoutExpired):
         pass
 
     # assinatura digital decide o nivel dos candidatos

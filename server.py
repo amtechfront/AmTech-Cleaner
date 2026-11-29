@@ -397,7 +397,6 @@ def api_sair():
 
 def _encerrar_servidor():
     """Encerra o servidor Flask de forma controlada."""
-    import signal
     os._exit(0)  # ultimo recurso, apos tentativas de graceful
 
 
@@ -976,7 +975,7 @@ def api_vt_testar():
             chave = ""
     if not chave:
         return jsonify(ok=False, msg="Nenhuma chave VirusTotal cadastrada."), 400
-    import urllib.request, urllib.error, json
+    import urllib.request, urllib.error
     req = urllib.request.Request("https://www.virustotal.com/api/v3/files/873e96f7f4d6a5c9b3d2e1f0a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6",
                                  headers={"x-apikey": chave})
     try:

@@ -40,6 +40,7 @@ frontend/.env.production
 historico.db
 config.json
 *.key
+.env
 quarentena/
 
 # Logs

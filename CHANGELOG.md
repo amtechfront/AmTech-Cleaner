@@ -5,54 +5,54 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [2.0.0] - Em desenvolvimento
+## [2.0.0] - 29/11/2026
 
 ### Adicionado
-- Arquitetura profissional com separação de camadas (API, serviço, repositório)
-- Sistema de autenticação de usuários com login e senha
-- Banco de dados relacional (PostgreSQL/SQLite) com migrações
-- Autenticação JWT (JSON Web Tokens) com refresh tokens
-- Controle de acesso baseado em roles (admin, operador, leitor)
-- Auditoria completa de todas as ações do usuário
-- Criptografia de dados sensíveis em repouso (AES-256)
-- Rate limiting por usuário e endpoint
-- API REST versionada (/api/v1/, /api/v2/)
-- Documentação automática da API (OpenAPI/Swagger)
-- Testes automatizados (pytest para backend, vitest para frontend)
-- Docker e Docker Compose para ambiente de desenvolvimento e produção
-- CI/CD completo com GitHub Actions (lint, teste, segurança, build, deploy)
-- Dependabot para atualizações de dependências
-- Codeowners para responsabilização por áreas de código
-- Templates de Pull Request e Issues
+- Novo `Avatar.jsx` reescrito: SVG direto, ids únicos, animação em CSS, olho que segue o mouse, arco que gira quando o app está trabalhando, brilho na cor do estado
+- Novo `Assistente.jsx`: botão do avatar dentro do slot da marca, modo ajuda ligado/desligado com ponto verde e balão explicativo
+- Novos ícones SVG: `sol`, `lua`, `fechar` em `src/icons.jsx`
+- Badge de alertas não lidos na aba "Visão geral" (corrigido de "inicio" para "visao")
+- Título da aba dinâmico (document.title muda conforme a seção)
+- Aviso de falhas na verificação completa (aviso vermelho quando parte falha)
+- Tema claro com contraste aprimorado (cores de status, texto, botões legíveis)
+- Foco visível para navegação por teclado (:focus-visible)
+- Esqueleto de carregamento (skeleton) para métricas enquanto dados não chegam
+- Faixa de cor nos cartões de status (borda esquerda: ok/atencao/critico)
+- Variáveis CSS `--on-ac` e `--sombra-btn` para texto sobre gradiente de destaque
+- Animações reduzidas para `prefers-reduced-motion: reduce`
+- Arquivo `.env` com `AMTECH_CHAVE_MESTRE` e `AMTECH_CHAVE_SESSION` (no `.gitignore`)
+- Novas chaves `mestre.key` e `session.key` geradas (backup em `chaves_backup_2026-11-29/`)
 
 ### Alterado
-- Backend refatorado de Flask monolítico para camadas separadas
-- Frontend refatorado com TypeScript e estado global (Zustand/Redux)
-- Banco de dados SQLite simples substituído por schema relacional completo
-- Autenticação baseada em token de sessão simples migrada para JWT + refresh tokens
-- Varredura de ameaças com detecção em tempo real via WebSocket
-- Notificações push via Web Push API
+- `src/App.jsx`: `nav` com `aria-label`, botões com `aria-current`, tema toggle usa `Icone` sol/lua, `div.pagina` com animação de troca de aba, `document.title` dinâmico
+- `src/ui.jsx`: `Metrica` aceita prop `unidade`, `Anel` e `Grafico` com `role="img"` e `aria-label`, grade do gráfico via classe CSS `graf-grade`
+- `src/abas/Visao.jsx`: métricas com esqueleto de carregamento, `Rede (download)` com unidade `KB/s`, `fmtUptime` para servidor, proteção contra `statusServ.cpu` não numérico, acento em "Versão"/"Não"
+- `src/styles.css`: tema claro/escuro revisado, `.nav` com scroll no mobile, `.slot-lat` e `.av-btn` alinhados, `.card:hover` sem box-shadow pesado, `.spin` com `color-mix`, refinamentos v2.1 (avatar, foco, transições, carregando, cartões, avisos, gráficos, celular)
+- `src/package.json`: `@vitejs/plugin-react` ^6.3.0, `vite` ^8.4.0, `vitest` ^4.1.12 (compatíveis com Vite 8)
+- `frontend/package-lock.json`: removido antes do `npm install --legacy-peer-deps` (versões incompatíveis com Vite 8)
+- `requirements.txt`: linha 1 corrompida (`car# ===== Core =====`) corrigida para `# ===== Core =====`
+- `core/varredura.py`: `subprocess.run(["schtasks", ...])` com `timeout=10` e captura de `subprocess.TimeoutExpired` (evitava travamento indefinido da varredura completa); `amostra_seg` reduzido de 6s para 2s
+- `core/manutencao.py`: removido `global ATIVO` inútil em `_executar()`
+- `server.py`: removidos imports sem uso `signal` (linha 400) e `json` (linha 979)
+- `config/AmTechCleaner.spec`: `pathex` corrigido para `".."` (encontra `server.py` na raiz); criado `AmTechCleaner_root.spec` na raiz com caminhos corretos e `uac_admin=True`
+- `.gitignore`: adicionado `.env`
 
 ### Removido
-- Autenticação por token de sessão único (substituída por JWT)
-- Banco de dados único SQLite sem migrações
-
-### Depreciado
-- Endpoints da API v1 (serão removidos na v3.0.0)
+- `frontend/src/abas/Inicio.jsx` (não importado por ninguém)
+- `frontend/src/orbita.js` (importado apenas por `Inicio.jsx`)
+- `frontend/src/slots.js` MANTIDO (ainda importado por `Assistente.jsx`)
 
 ### Corrigido
-- Endpoint CSRF que impedia funcionamento do chatbot
-- Avatar do AmTechBot que não carregava (imagem PNG inexistente)
-- Cores do light mode que estavam estranhas
+- Travamento do `/api/scan` (e `/api/saude`, `/api/seguranca`) causado por `schtasks` sem timeout
+- Linha corrompida no `requirements.txt` que impedia `pip install -r requirements.txt`
+- Imports sem uso detectados pelo `pyflakes` em `server.py` e `core/manutencao.py`
+- ESLint sem arquivo de configuração (pré-existente; não há `.eslintrc` no projeto)
+- Nenhum arquivo de teste no projeto (vitest roda mas não encontra testes)
 
 ### Segurança
-- Hash de senhas com bcrypt (custo 12)
-- Tokens JWT com expiração curta (15 min) + refresh tokens (7 dias)
-- CSRF protection em todos os endpoints mutantes
-- Validação de entrada com Pydantic/Zod
-- Proteção contra SQL injection, XSS, CSRF
-- Headers de segurança (HSTS, CSP, X-Frame-Options, etc.)
-- Auditoria de todas as autenticações e ações privilegiadas
+- `mestre.key` e `session.key` regeneradas; backup dos originais mantido
+- `.env` adicionado ao `.gitignore` para não versionar chaves
+- `mestre.key` e `session.key` com permissão 600
 
 ## [1.0.0] - 28/11/2026
 
@@ -60,12 +60,12 @@ e este projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/
 - Versão inicial do AmTech Cleaner
 - Servidor Flask com API REST
 - Interface React + Vite
-- Varredura de ameaças (processos, rede, inicialização, assinatura digital, VirusTotal)
+- Varredura de ameaças (processos, rede, inicialização do Windows, assinatura digital, VirusTotal)
 - Saúde do hardware (discos, memória, CPU/GPU, sensores)
 - Segurança do Windows (Defender, firewall, UAC, RDP, SMBv1)
 - Limpeza de arquivos temporários
 - Quarentena de arquivos suspeitos
-- Manutenção do Windows (DNS, IP, SFC, DISM, CHKDSK, winget, MRT, etc.)
+- Manutenção do Windows (DNS, IP, SFC, DISM, CHKDSK, winget, Windows Update, MRT, Defender)
 - Chatbot interno baseado em documentação
 - Histórico de amostras, métricas, varreduras, alertas
 - Autenticação (token de sessão + CSRF)
@@ -107,57 +107,21 @@ e este projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/
 - [ ] Marketplace de plugins
 - [ ] Integração com SIEM (Splunk, ELK, etc.)
 
-### Arquitetura Alvo (v2.0.0+)
+### Ferramentas Profissionais (planejado v2.0.0+)
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    Frontend (React + TypeScript)            │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────┐    │
-│  │   Login     │  │   Dashboard │  │  Configurações  │    │
-│  └─────────────┘  └─────────────┘  └─────────────────┘    │
-└─────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────┐
-│                 API Gateway (FastAPI/Flask)                 │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────┐    │
-│  │  Auth (JWT) │  │   Varredura │  │   Manutenção    │    │
-│  └─────────────┘  └─────────────┘  └─────────────────┘    │
-└─────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────┐
-│              Camada de Serviço + Repositório                │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────┐    │
-│  │   Usuários  │  │  Varreduras │  │   Alertas       │    │
-│  └─────────────┘  └─────────────┘  └─────────────────┘    │
-└─────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────┐
-│                    Banco de Dados (PostgreSQL)              │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────┐    │
-│  │   users     │  │   scans     │  │    alerts       │    │
-│  │   roles     │  │   findings  │  │    audit_log    │    │
-│  └─────────────┘  └─────────────┘  └─────────────────┘    │
-└─────────────────────────────────────────────────────────────┘
-```
-
-### Ferramentas Profissionais
-
-| Camada | Ferramenta | Justificativa |
-|--------|-----------|---------------|
-| Backend | FastAPI + Python 3.14 | Async, tipo estático, documentação automática |
-| Frontend | React + TypeScript + Vite | Tipo estático, build rápido, ecossistema vasto |
-| Banco | PostgreSQL 16 | Relacional, ACID, ecossistema maduro |
-| ORM | SQLAlchemy 2.0 | Mapeamento objeto-relacional robusto |
-| Migrações | Alembic | Versionamento de schema |
-| Autenticação | JWT + Refresh Tokens | Stateless, escalável |
-| Hash de senha | bcrypt | Seguro, amplamente auditado |
-| Testes | pytest + vitest | Cobertura de backend e frontend |
-| Container | Docker + Docker Compose | Reprodutibilidade de ambiente |
-| CI/CD | GitHub Actions | Integração com repositório |
-| Segurança | pip-audit, npm audit | Detecção de vulnerabilidades |
-| Documentação | OpenAPI/Swagger | Documentação automática da API |
-| Logs | Structlog + Loki | Logs estruturados |
-| Métricas | Prometheus + Grafana | Observabilidade |
+|| Camada | Ferramenta | Justificativa ||
+||--------|-----------|---------------||
+|| Backend | FastAPI + Python 3.14 | Async, tipo estático, documentação automática ||
+|| Frontend | React + TypeScript + Vite | Tipo estático, build rápido, ecossistema vasto ||
+|| Banco | PostgreSQL 16 | Relacional, ACID, ecossistema maduro ||
+|| ORM | SQLAlchemy 2.0 | Mapeamento objeto-relacional robusto ||
+|| Migrações | Alembic | Versionamento de schema ||
+|| Autenticação | JWT + Refresh Tokens | Stateless, escalável ||
+|| Hash de senha | bcrypt | Seguro, amplamente auditado ||
+|| Testes | pytest + vitest | Cobertura de backend e frontend ||
+|| Container | Docker + Docker Compose | Reprodutibilidade de ambiente ||
+|| CI/CD | GitHub Actions | Integração com repositório ||
+|| Segurança | pip-audit, npm audit | Detecção de vulnerabilidades ||
+|| Documentação | OpenAPI/Swagger | Documentação automática da API ||
+|| Logs | Structlog + Loki | Logs estruturados ||
+|| Métricas | Prometheus + Grafana | Observabilidade ||

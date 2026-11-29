@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import Avatar from "./Avatar.jsx";
 import { olharPara } from "./assistente.js";
 import { resolver } from "./ajuda.js";
-import { obterSlot, registrarSlot } from "./slots.js";
+import { registrarSlot } from "./slots.js";
 
 const SAUDACAO = {
   titulo: "Modo ajuda ligado",
@@ -44,7 +44,6 @@ export default function Assistente({ cor, rapido }) {
   const [trabalhando, setTrabalhando] = useState(false);
   const [pos, setPos] = useState({ left: 0, top: 0, seta: 26 });
   const botao = useRef(null);
-  const voo = useRef(null);
   const alvoAtual = useRef(null);
   const esconder = useRef(null);
   const [digitado, digitando] = useDigitando(msg?.texto);
@@ -138,19 +137,19 @@ export default function Assistente({ cor, rapido }) {
   return (
     <>
       <div className="marca">
-        <div className="slot-lat" ref={refLateral} />
+        <div className="slot-lat" ref={refLateral}>
+          <button ref={botao} className="av-btn" onClick={alternar} aria-pressed={ligado}
+                  aria-label={ligado ? "Desligar o modo ajuda" : "Ligar o modo ajuda"}
+                  title={ligado ? "Modo ajuda ligado" : "Clique para ligar o modo ajuda"}
+                  data-ajuda="Eu sou o assistente do AmTech Cleaner. Clique em mim para ligar ou desligar o modo ajuda."
+                  data-ajuda-titulo="Assistente">
+            <Avatar tamanho="100%" cor={cor} rapido={rapido || trabalhando} trabalhando={trabalhando} falando={digitando} />
+          </button>
+        </div>
         <div>
           <b>AmTech Cleaner</b>
           <span>Proteção e desempenho</span>
         </div>
-      </div>
-
-      <div ref={voo} className="av-voo">
-        <button ref={botao} className="av-btn" onClick={alternar} aria-pressed={ligado}
-                data-ajuda="Eu sou o assistente do AmTech Cleaner. Clique em mim para ligar ou desligar o modo ajuda."
-                data-ajuda-titulo="Assistente">
-          <Avatar tamanho="100%" cor={cor} rapido={rapido || trabalhando} trabalhando={trabalhando} falando={digitando} />
-        </button>
       </div>
 
       {msg && (

@@ -17,6 +17,8 @@
   --grad:linear-gradient(135deg,#22d3ee,#6366f1);
   --grad-suave:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,0));
   --r:14px;
+  --on-ac:#04121a;                       /* texto sobre o gradiente de destaque */
+  --sombra-btn:0 6px 16px rgba(34,211,238,.18);
   --sombra:0 8px 24px rgba(0,0,0,.18);
   --sombra-card:0 1px 0 rgba(255,255,255,.03) inset,0 8px 24px rgba(0,0,0,.18);
   --fundo-radial:radial-gradient(1100px 520px at 85% -8%,rgba(99,102,241,.12),transparent 60%),
@@ -42,6 +44,8 @@
   --grad:linear-gradient(135deg,#0369a1,#4338ca);
   --grad-suave:linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,0));
   --sombra:0 8px 24px rgba(0,0,0,.08);
+  --on-ac:#ffffff;
+  --sombra-btn:0 6px 16px rgba(3,105,161,.18);
   --sombra-card:0 1px 0 rgba(0,0,0,.06) inset,0 8px 24px rgba(0,0,0,.04);
   --fundo-radial:radial-gradient(1100px 520px at 85% -8%,rgba(67,56,202,.09),transparent 60%),
                radial-gradient(900px 480px at 10% 110%,rgba(3,105,161,.07),transparent 60%);
@@ -71,9 +75,14 @@ a{color:var(--ac)}
   width:42px;height:42px;border-radius:14px;background:var(--grad);display:grid;place-items:center;
   box-shadow:0 8px 22px rgba(34,211,238,.25);flex:none;transition:box-shadow .3s ease
 }
+/* Alinhamento do avatar (slot-lat) com o texto da marca */
+.marca .slot-lat{
+  width:60px;height:60px;flex:none;display:flex;align-items:center;justify-content:center;border:0
+}
+.marca .av-btn{width:56px;height:56px}
 .marca b{font-size:17px;letter-spacing:.2px;display:block;line-height:1.2}
 .marca span{display:block;font-size:12px;color:var(--mut)}
-.nav{display:flex;flex-direction:column;gap:4px}
+.nav{display:flex;flex-direction:column;gap:4px;flex:1 1 auto;min-height:0;overflow-y:auto;margin:0 -4px;padding:2px 4px;scrollbar-width:thin}
 .nav button{
   display:flex;align-items:center;gap:12px;background:transparent;color:var(--mut);border:0;
   border-radius:12px;padding:11px 14px;font-weight:600;font-size:14px;text-align:left;position:relative;
@@ -87,7 +96,7 @@ a{color:var(--ac)}
   background:#e0efff;color:#04121a
 }
 .nav button.ativa::before{
-  content:"";position:absolute;left:-14px;top:10px;bottom:10px;width:3px;
+  content:"";position:absolute;left:3px;top:10px;bottom:10px;width:3px;
   border-radius:0 3px 3px 0;background:var(--grad)
 }
 .badge{
@@ -95,7 +104,7 @@ a{color:var(--ac)}
 }
 [data-tema="claro"] .badge{color:#fff}
 .rodape-side{
-  margin-top:auto;padding:14px 16px;border:1px solid var(--bd);border-radius:14px;font-size:13px;color:var(--mut);
+  flex:none;margin-top:12px;padding:14px 16px;border:1px solid var(--bd);border-radius:14px;font-size:13px;color:var(--mut);
   background:rgba(0,0,0,.02);
 }
 [data-tema="claro"] .rodape-side{background:#f1f5f9}
@@ -126,7 +135,7 @@ a{color:var(--ac)}
 .tema-toggle:hover:not(:disabled){border-color:var(--bd2);background:rgba(0,0,0,.03);filter:none}
 .tema-toggle .icone{width:26px;height:26px;border-radius:10px;display:grid;place-items:center;background:rgba(0,0,0,.03);flex:none}
 [data-tema="claro"] .tema-toggle .icone{background:rgba(0,0,0,.06)}
-.tema-toggle svg{width:16px;height:16px;fill:var(--mut)}
+.tema-toggle svg{width:16px;height:16px}
 .tema-toggle.on{color:var(--tx);border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.06)}
 [data-tema="claro"] .tema-toggle.on{background:#e0efff;border-color:#0ea5e9}
 
@@ -135,10 +144,9 @@ a{color:var(--ac)}
   background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,0)),var(--card);
   border:1px solid var(--bd);border-radius:var(--r);padding:20px 22px;margin-bottom:18px;
   box-shadow:var(--sombra-card);
-  transition:all .3s ease
+  transition:border-color .2s ease
 }
-.card:hover{border-color:var(--bd2);box-shadow:0 12px 32px rgba(0,0,0,.22)}
-[data-tema="claro"] .card:hover{box-shadow:0 12px 32px rgba(0,0,0,.06)}
+.card:hover{border-color:var(--bd2)}
 .card-t{font-size:16px;font-weight:700}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .lbl{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
@@ -198,10 +206,9 @@ tbody tr:last-child td{border-bottom:0}
 
 /* ---------- botoes e campos ---------- */
 button{
-  font:inherit;font-size:14px;cursor:pointer;border:0;background:var(--grad);color:#04121a;font-weight:700;
-  padding:10px 20px;border-radius:12px;box-shadow:0 6px 16px rgba(34,211,238,.18);transition:all .18s ease
+  font:inherit;font-size:14px;cursor:pointer;border:0;background:var(--grad);color:var(--on-ac);font-weight:700;
+  padding:10px 20px;border-radius:12px;box-shadow:var(--sombra-btn);transition:filter .18s ease,transform .18s ease,background-color .2s ease,border-color .2s ease
 }
-[data-tema="claro"] button{box-shadow:0 6px 16px rgba(3,105,161,.15);color:#04121a}
 button:hover:not(:disabled){filter:brightness(1.05);transform:translateY(-1px)}
 button:active:not(:disabled){transform:translateY(0)}
 button:disabled{opacity:.6;cursor:not-allowed;transform:none}
@@ -226,7 +233,7 @@ input:focus,select:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3p
 input[type=checkbox]{width:18px;height:18px;accent-color:#22d3ee;padding:0}
 .linha{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
 .spin{
-  display:inline-block;width:14px;height:14px;border:2px solid rgba(4,18,26,.25);border-top-color:#04121a;
+  display:inline-block;width:14px;height:14px;border:2px solid color-mix(in srgb,currentColor 28%,transparent);border-top-color:currentColor;
   border-radius:50%;animation:giro .7s linear infinite;margin-right:10px;vertical-align:-2px
 }
 @keyframes giro{to{transform:rotate(360deg)}}
@@ -269,7 +276,7 @@ svg.graf{width:100%;display:block}
   .side{position:sticky;top:0;z-index:30;height:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:14px 14px;gap:10px}
   .marca{padding:0 12px 0 4px}.marca span{display:none}
   .tema-toggle{font-size:12.5px;padding:8px 12px}
-  .nav{flex-direction:row}.nav button{white-space:nowrap;padding:10px 12px}
+  .nav{flex-direction:row;flex:none;overflow:visible;margin:0;padding:0}.nav button{white-space:nowrap;padding:10px 12px}
   .nav button.ativa::before{display:none}
   .rodape-side{display:none}
   .main{padding:22px}
@@ -358,11 +365,6 @@ body.modo-ajuda button,body.modo-ajuda label,body.modo-ajuda select,body.modo-aj
 /* ---------- hub (painel orbita) ---------- */
 .slot-lat{width:68px;height:68px;flex:none;border-radius:50%;border:1px dashed transparent;transition:border-color .3s}
 body.hub-ativo .slot-lat{border-color:rgba(129,140,248,.28)}
-.av-voo{position:fixed;left:0;top:0;width:68px;height:68px;z-index:40}
-.av-voo.voando{transition:left 1s cubic-bezier(.6,0,.2,1),top 1s cubic-bezier(.6,0,.2,1),width 1s cubic-bezier(.6,0,.2,1),height 1s cubic-bezier(.6,0,.2,1)}
-.av-voo .av{width:100%;height:100%}
-.av.vendo{filter:drop-shadow(0 0 22px rgba(34,211,238,.7))}
-.av.vendo .orb{animation-duration:6s}
 .hub-caixa{width:100%;display:flex;justify-content:center}
 .hub{position:relative;flex:none}
 .hub-svg{position:absolute;inset:0;overflow:visible}
@@ -454,7 +456,7 @@ body.hub-ativo .slot-lat{border-color:rgba(129,140,248,.28)}
 /* ---------- chatbot ---------- */
 .chat-flutuante{
   position:fixed;right:24px;bottom:24px;z-index:70;width:48px;height:48px;
-  border-radius:50%;border:0;background:var(--grad);color:#04121a;font-size:24px;
+  border-radius:50%;border:0;background:var(--grad);color:var(--on-ac);font-size:24px;
   font-weight:700;box-shadow:0 8px 24px rgba(34,211,238,.25);cursor:pointer;
   display:grid;place-items:center;transition:transform .18s ease,filter .18s ease
 }
@@ -487,7 +489,7 @@ body.hub-ativo .slot-lat{border-color:rgba(129,140,248,.28)}
   font-size:13.5px;line-height:1.5;color:var(--tx);padding:8px 12px;
   border-radius:12px;max-width:100%;white-space:pre-wrap;word-break:break-word
 }
-.chat-usuario .chat-texto{background:var(--grad);color:#04121a}
+.chat-usuario .chat-texto{background:var(--grad);color:var(--on-ac)}
 .chat-bot .chat-texto{background:rgba(0,0,0,.12);border:1px solid var(--bd2);color:var(--tx)}
 [data-tema="claro"] .chat-bot .chat-texto{background:#f2f5f9;border-color:#c8ccd4;color:#0f172a}
 .chat-rodape{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--bd);background:var(--side)}
@@ -497,14 +499,100 @@ body.hub-ativo .slot-lat{border-color:rgba(129,140,248,.28)}
   border-radius:11px;padding:9px 12px;font:inherit;font-size:14px
 }
 [data-tema="claro"] .chat-input{background:#f2f5f9;border-color:#c8ccd4}
-.chat-enviar{background:var(--grad);color:#04121a;border:0;border-radius:11px;
+.chat-enviar{background:var(--grad);color:var(--on-ac);border:0;border-radius:11px;
   padding:9px 16px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;
   box-shadow:0 6px 16px rgba(34,211,238,.18);transition:filter .18s ease}
 .chat-enviar:hover:not(:disabled){filter:brightness(1.05)}
 .chat-enviar:disabled{opacity:.6;cursor:not-allowed}
-[data-tema="claro"] .chat-enviar{box-shadow:0 6px 16px rgba(14,165,233,.15);color:#04121a}
+[data-tema="claro"] .chat-enviar{box-shadow:0 6px 16px rgba(14,165,233,.15)}
 @keyframes chat-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media (max-width:600px){
   .chat-painel{right:10px;left:10px;width:auto;bottom:100px}
   .chat-flutuante{right:14px;bottom:14px}
+}
+
+
+/* =====================================================================
+   Refinamentos v2.1: avatar, foco, contraste, transicoes
+   ===================================================================== */
+
+/* ---------- avatar ---------- */
+.av{display:block;overflow:visible;transition:filter .35s ease}
+.av-respira{transform-origin:100px 100px;animation:av-respira 5s ease-in-out infinite}
+@keyframes av-respira{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.av-olho{transform:translate(calc(var(--ix,0)*1px),calc(var(--iy,0)*1px));transition:transform .14s ease-out}
+.av-anel{fill:none;stroke:var(--av-cor,#22d3ee);stroke-width:3;opacity:.55;transition:stroke .4s ease,opacity .3s ease}
+.av-arco{fill:none;stroke:var(--av-cor,#22d3ee);stroke-width:5;stroke-linecap:round;stroke-dasharray:24 76;
+  opacity:0;transform-origin:100px 100px;transition:opacity .3s ease}
+.av.trabalhando{filter:drop-shadow(0 0 10px var(--av-cor,#22d3ee))}
+.av.trabalhando .av-arco{opacity:1;animation:av-gira 1.3s linear infinite}
+.av.trabalhando .av-anel{opacity:.9}
+.av.falando{filter:drop-shadow(0 0 12px #fbbf24)}
+.av.falando .av-anel{stroke:#fbbf24;opacity:.95}
+@keyframes av-gira{to{transform:rotate(360deg)}}
+.av-btn{position:relative}
+.av-btn[aria-pressed="true"]::after{
+  content:"";position:absolute;right:1px;bottom:3px;width:12px;height:12px;border-radius:50%;
+  background:var(--ok);border:2px solid var(--side);box-shadow:0 0 8px var(--ok)
+}
+
+/* ---------- foco visivel (teclado) ---------- */
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.av-btn:focus-visible{outline-offset:3px;border-radius:50%}
+html{scroll-behavior:smooth}
+::selection{background:rgba(34,211,238,.28)}
+
+/* ---------- menu: itens sem aparencia de "cartao" no tema claro ---------- */
+.nav button:focus-visible{background:rgba(34,211,238,.08)}
+
+/* ---------- troca de aba ---------- */
+.pagina{animation:pag-in .22s ease-out}
+@keyframes pag-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- carregando (esqueleto) ---------- */
+.skeleton{
+  display:inline-block;width:3.4ch;height:.75em;border-radius:7px;vertical-align:middle;
+  background:linear-gradient(90deg,var(--bd) 25%,var(--bd2) 50%,var(--bd) 75%);background-size:200% 100%;
+  animation:brilho-sk 1.3s linear infinite
+}
+@keyframes brilho-sk{from{background-position:200% 0}to{background-position:-200% 0}}
+.unidade{font-size:14px;font-weight:600;color:var(--mut);margin-left:6px;letter-spacing:0}
+
+/* ---------- cartoes de status com faixa de cor ---------- */
+.tile.st-critico{border-left:3px solid var(--bad)}
+.tile.st-atencao{border-left:3px solid var(--warn)}
+.tile.st-ok{border-left:3px solid var(--ok)}
+.tile-rodape{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+
+/* ---------- avisos: contraste no tema claro ---------- */
+[data-tema="claro"] .aviso{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
+[data-tema="claro"] .aviso-ok{background:#ecfdf5;border-color:#6ee7b7;color:#065f46}
+.aviso-fechar{margin-left:auto;flex:none;background:none;border:0;box-shadow:none;color:inherit;padding:2px;line-height:0;border-radius:8px;opacity:.75}
+.aviso-fechar:hover:not(:disabled){opacity:1;background:rgba(127,127,127,.15);filter:none;transform:none}
+
+/* ---------- graficos ---------- */
+.graf-grade{stroke:var(--bd);stroke-width:1}
+
+/* ---------- celular ---------- */
+@media (max-width:900px){
+  .side{scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  .side::-webkit-scrollbar{display:none}
+  .marca{position:sticky;left:0;z-index:2;flex:none;background:var(--side);padding:0 10px 0 2px}
+  .marca .slot-lat{width:48px;height:48px}
+  .marca .av-btn{width:44px;height:44px}
+}
+@media (max-width:520px){
+  .marca>div:last-child{display:none}
+  .main{padding:18px 16px 96px}
+  .titulo-pag h1{font-size:24px}
+  .hero{padding:24px 20px}
+}
+
+/* ---------- movimento reduzido: sem animacoes decorativas ---------- */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .av-respira,.pagina,.skeleton{animation:none}
+  .av.trabalhando .av-arco{animation:none}
+  .av-olho{transition:none}
 }

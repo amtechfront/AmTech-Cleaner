@@ -54,6 +54,7 @@ export default function App() {
   const [aba, setAba] = useState(lerHash);
   const [res, setRes] = useState({ scan: null, saude: null, seg: null });
   const [rodandoTudo, setRodandoTudo] = useState(false);
+  const [falhas, setFalhas] = useState([]);
   const [info, setInfo] = useState(null);
   const vivo = useVivo();
   const alertas = useAlertas();
@@ -79,9 +80,12 @@ export default function App() {
 
   async function rodarTudo() {
     setRodandoTudo(true);
+    setFalhas([]);
     const [scan, saude, seg] = await Promise.allSettled([
       api("/api/scan"), api("/api/saude"), api("/api/seguranca"),
     ]);
+    setFalhas([["Ameaças", scan], ["Hardware", saude], ["Segurança do Windows", seg]]
+      .filter(([, r]) => r.status === "rejected").map(([nome]) => nome));
     setRes((r) => ({
       scan: scan.status === "fulfilled" ? scan.value : r.scan,
       saude: saude.status === "fulfilled" ? saude.value : r.saude,
@@ -102,29 +106,28 @@ export default function App() {
 
   const atual = ABAS.find(([id]) => id === aba);
 
+  useEffect(() => {
+    document.title = `${atual[1]} · AmTech Cleaner`;
+  }, [atual]);
+
   return (
     <div className="app">
       <aside className="side sem-imprimir">
         <Assistente cor={corDaNota(pontuacao(res))} rapido={rodandoTudo} />
-        <nav className="nav">
+        <nav className="nav" aria-label="Seções do programa">
           {ABAS.map(([id, nome, icone]) => (
-            <button key={id} className={aba === id ? "ativa" : ""} onClick={() => ir(id)}>
+            <button key={id} className={aba === id ? "ativa" : ""} onClick={() => ir(id)} aria-current={aba === id ? "page" : undefined}>
               <Icone nome={icone} />
               {nome}
-              {id === "inicio" && alertas.nao_lidos > 0 && <span className="badge">{alertas.nao_lidos}</span>}
+              {id === "visao" && alertas.nao_lidos > 0 && <span className="badge">{alertas.nao_lidos}</span>}
             </button>
           ))}
         </nav>
         <div className="rodape-side">
-          <button className="tema-toggle" onClick={alternarTema} title="Alternar tema claro/escuro">
-            <span className="icone">
-              {tema === "claro" ? (
-                <svg viewBox="0 0 24 24"><path d="M12 3v1m0 16v1m9-9h1m-4 0h1m-6 3a1 1 0 100-2 1 1 0 000 2zm7-3a1 1 0 100-2 1 1 0 000 2zm-7 1a1 1 0 100-2 1 1 0 000 2zM2 4.27a4 4 0 011.41-5.83l1.42-1.42a1 1 0 011.42 0l1.42 1.42c.15.15.34.22.53.22s.38-.07.53-.22l1.42-1.42a1 1 0 011.42 0l1.42 1.42c.15.15.34.22.53.22s.38-.07.53-.22l1.42-1.42a1 1 0 011.42 0l1.42 1.42a4 4 0 01-5.66 5.65l-1.42-1.42a1 1 0 01-1.42 0l-1.42 1.42a1 1 0 01-1.42 0l-1.42-1.42a1 1 0 010-1.42zM18.73 19.27a4 4 0 01-1.41 5.83l-1.42-1.42a1 1 0 00-1.42 0l-1.42 1.42c-.15.15-.34.22-.53.22s-.38-.07-.53-.22l-1.42-1.42a1 1 0 00-1.42 0l-1.42 1.42a1 1 0 001.42 1.42l1.42-1.42c.15-.15.34-.22.53-.22s.38.07.53.22l1.42 1.42a1 1 0 001.42 0l1.42-1.42a4 4 0 015.66-5.65l1.42 1.42a1 1 0 001.42 0l1.42-1.42a1 1 0 000-1.42z" fill="currentColor"/></svg>
-              ) : (
-                <svg viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 2c3.87 0 7 3.13 7 7s-3.13 7-7 7-7-3.13-7-7 3.13-7 7-7zm0-2a1 1 0 110 2 1 1 0 010-2zm-1 4a1 1 0 100 2 1 1 0 000-2zm11 4a1 1 0 100 2 1 1 0 000-2zm-7 7a1 1 0 100 2 1 1 0 000-2zm0-8a1 1 0 100 2 1 1 0 000-2zM5 9.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5zM19 15c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5z" fill="currentColor"/></svg>
-              )}
-            </span>
-            {tema === "claro" ? "Claro" : "Escuro"}
+          <button className="tema-toggle" onClick={alternarTema} aria-label="Alternar entre tema claro e escuro"
+                  title="Alternar tema claro/escuro">
+            <span className="icone"><Icone nome={tema === "claro" ? "sol" : "lua"} tamanho={16} /></span>
+            Tema {tema === "claro" ? "claro" : "escuro"}
           </button>
           {vivo.erro ? (
             <><span className="pulso off" />Servidor desconectado</>
@@ -146,8 +149,17 @@ export default function App() {
           <p>{atual[3]}</p>
         </div>
 
-        {vivo.erro && <div className="aviso">Sem conexão com o servidor. Confira se o server.py está rodando.</div>}
+        {vivo.erro && <div className="aviso" role="alert">Sem conexão com o servidor. Confira se o server.py está rodando.</div>}
+        {falhas.length > 0 && (
+          <div className="aviso" role="alert">
+            <span>Não foi possível concluir: {falhas.join(", ")}. Tente de novo em alguns instantes.</span>
+            <button className="aviso-fechar" onClick={() => setFalhas([])} aria-label="Fechar aviso">
+              <Icone nome="fechar" tamanho={16} />
+            </button>
+          </div>
+        )}
 
+        <div className="pagina" key={aba}>
         {aba === "visao" && (
           <Visao vivo={vivo} res={res} alertas={alertas.alertas} naoLidos={alertas.nao_lidos}
                  marcarLidos={alertas.marcarLidos} rodarTudo={rodarTudo} rodandoTudo={rodandoTudo} ir={ir} />
@@ -160,6 +172,7 @@ export default function App() {
         {aba === "manutencao" && <Manutencao />}
         {aba === "relatorio" && <Relatorio res={res} rodarTudo={rodarTudo} rodandoTudo={rodandoTudo} />}
         {aba === "config" && <Config />}
+        </div>
       </main>
       <ModalHost />
       <Chat />

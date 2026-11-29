@@ -48,18 +48,19 @@ Algumas funções precisam de admin (varredura de rede, SFC/DISM, Defender, etc.
 
 ## 3. Abas da Interface
 
-| Aba | Ícone | O que faz |
-|-----|-------|-----------|
-| **Início** | órbita | Painel principal com módulos em órbita: Verificar tudo, Segurança, Hardware, Manutenção, Limpeza, Rede, Visão geral, Histórico, Relatório, Configurações |
-| **Visão geral** | painel | Nota de saúde do PC (0-100), status de ameaças/hardware/segurança, CPU/RAM/rede, alertas recentes, processos que mais usam CPU |
-| **Segurança** | escudo | Antivírus (Defender), firewall, UAC, RDP, SMBv1, Secure Boot, contas administradoras |
-| **Hardware** | chip | Discos (S.M.A.R.T.), memória, CPU/GPU, temperatura, sensores reais, erros do sistema |
-| **Rede** | globo | Conexões ativas, portas abertas, resumo por processo, portas de pool de mineração |
-| **Histórico** | gráfico | Evolução de CPU, RAM, rede, varreduras e métricas ao longo do tempo |
-| **Limpeza** | lixeira | Arquivos temporários, pastas maiores, liberar espaço |
-| **Manutenção** | ferramenta | Catálogo de tarefas: DNS, IP, rede, SFC, DISM, CHKDSK, winget, Windows Update, MRT, Defender, otimizar disco, Explorer, Store |
-| **Relatório** | arquivo | Resumo completo para imprimir ou salvar em PDF |
-| **Configurações** | ajustes | Varredura automática, exceções (ignorar), chave VirusTotal, limite de CPU |
+|| Aba | Ícone | O que faz ||
+||-----|-------|-----------||
+|| **Visão geral** | painel | Nota de saúde do PC (0-100), status de ameaças/hardware/segurança, CPU/RAM/rede, alertas recentes, processos que mais usam CPU ||
+|| **Segurança** | escudo | Antivírus (Defender), firewall, UAC, RDP, SMBv1, Secure Boot, contas administradoras ||
+|| **Hardware** | chip | Discos (S.M.A.R.T.), memória, CPU/GPU, temperatura, sensores reais, erros do sistema ||
+|| **Rede** | globo | Conexões ativas, portas abertas, resumo por processo, portas de pool de mineração ||
+|| **Histórico** | gráfico | Evolução de CPU, RAM, rede, varreduras e métricas ao longo do tempo ||
+|| **Limpeza** | lixeira | Arquivos temporários, pastas maiores, liberar espaço ||
+|| **Manutenção** | ferramenta | Catálogo de tarefas: DNS, IP, rede, SFC, DISM, CHKDSK, winget, Windows Update, MRT, Defender, otimizar disco, Explorer, Store ||
+|| **Relatório** | arquivo | Resumo completo para imprimir ou salvar em PDF ||
+|| **Configurações** | ajustes | Varredura automática, exceções (ignorar), chave VirusTotal, limite de CPU ||
+
+> Total: **10 abas** (a aba "Início" foi descontinuada; o ponto de entrada é a "Visão geral").
 
 ---
 
@@ -142,6 +143,12 @@ Tarefas disponíveis (executadas em segundo plano com saída ao vivo):
 - **Limite de CPU:** Acima de qual % um processo é candidato a suspeito (padrão: 60%).
 - **Idade mínima para limpeza:** Quantas horas um arquivo deve ter para ser considerado removível (padrão: 24h).
 - **Chave VirusTotal:** Armazenada criptografada (Fernet) em disco.
+
+### 4.11 Assistente e Modo Ajuda
+
+- **Avatar do AmTechBot** — SVG direto (não girar a logo inteira), com íris que segue o mouse, respiração suave, arco que gira ao redor quando o app está trabalhando, brilho na cor do estado (ok/atencao/critico/falando)
+- **Modo ajuda** — clique no avatar para ligar/desligar. Quando ligado, aparece um ponto verde no botão e um balão explicativo. Passe o mouse sobre botões, cartões e etiquetas para ver o que cada um faz. Clique novamente no avatar para desligar.
+- **Verificação completa** — ao clicar, o avatar brilha e um arco gira em volta dele. Ao terminar, volta ao normal. Se alguma parte falhar, aparece um aviso vermelho dizendo qual.
 
 ---
 
@@ -277,14 +284,17 @@ AmTechCleaner/
 │   │   ├── styles.css     # Estilos (dark/light mode)
 │   │   ├── api.js         # Cliente da API (auth, CSRF)
 │   │   ├── ui.jsx         # Componentes de UI (Card, Tag, Metrica, Grafico...)
-│   │   ├── icons.jsx      # Ícones SVG
-│   │   ├── Avatar.jsx     # Avatar do assistente (logo AmTechBot)
-│   │   ├── Assistente.jsx # Modo ajuda + avatar
-│   │   ├── abas/          # Uma página por aba (Inicio, Visao, Seguranca...)
-│   │   └── ...
-│   └── dist/              # Build compilado (servido pelo Flask)
+│   │   ├── icons.jsx      # Ícones SVG (inclui sol, lua, fechar)
+│   │   ├── Avatar.jsx     # Avatar do assistente (logo AmTechBot, olho segue mouse)
+│   │   ├── Assistente.jsx # Modo ajuda + avatar no slot da marca
+│   │   ├── abas/          # 10 páginas por aba (Visao, Seguranca, Hardware... sem Inicio)
+│   │   ├── slots.js       # Registro de slots do avatar (mantido, usado por Assistente.jsx)
+│   │   └── ...            # (Inicio.jsx e orbita.js removidos: não importados por ninguém)
+│   ├── dist/              # Build compilado (servido pelo Flask)
+│   ├── package.json       # @vitejs/plugin-react ^6.3.0, vitest ^4.1.12 (Vite 8)
+│   └── vite.config.js
 ├── dist/                  # Executável gerado (AmTechCleaner.exe)
-└── build/                 # Arquivos intermediários do PyInstaller
+└── build/                 # Arquivos intermediários do PyInstaller (apagado após build)
 ```
 
 ---

@@ -46,10 +46,12 @@ AmTechCleaner/
 │   │   ├── styles.css            # Dark mode + light mode (variaveis CSS)
 │   │   ├── hooks.js              # useVivo, useAlertas
 │   │   ├── ui.jsx                # Componentes reutilizaveis
-│   │   ├── abas/                 # 11 abas (inicio, visao, seguranca, etc.)
-│   │   ├── Assistente.jsx        # Avatar assistente + modo ajuda
-│   │   ├── Avatar.jsx, icons.jsx, modal.jsx, ...
-│   │   └── ...
+│   │   ├── icons.jsx             # Ícones SVG (inclui sol, lua, fechar)
+│   │   ├── Avatar.jsx            # Avatar do assistente (olho segue mouse, arco gira)
+│   │   ├── Assistente.jsx        # Avatar assistente + modo ajuda (usa slots.js)
+│   │   ├── abas/                 # 10 abas (visao, seguranca, hardware... sem inicio)
+│   │   ├── slots.js              # Registro de slots (mantido, usado por Assistente.jsx)
+│   │   └── ...                   # (Inicio.jsx e orbita.js removidos: não importados)
 │   ├── dist/                     # Build compilado (gerado pelo npm run build)
 │   ├── package.json
 │   └── vite.config.js
@@ -145,6 +147,17 @@ Verificacao: py_compile passou em todos os 14 arquivos Python.
   - Cabecalhos de seguranca HTTP
   - Auditoria em todos os endpoints mutantes
   - Cache de dados_vivos() (TTL 2s)
+
+4.8 Correcoes da sessao de atualizacao (29/11/2026)
+  - varredura.py: subprocess.run(["schtasks", ...]) com timeout=10
+    + captura de subprocess.TimeoutExpired (evitava travamento indefinido do /api/scan)
+  - varredura.py: amostra_seg reduzido de 6s para 2s (varredura mais rapida)
+  - requirements.txt: linha 1 corrompida (`car# ===== Core =====`) corrigida
+  - server.py: removido import sem uso `signal` (linha 400) e `json` (linha 979)
+  - core/manutencao.py: removido `global ATIVO` inutile em _executar()
+  - config/AmTechCleaner.spec: pathex corrigido para ".."; criado AmTechCleaner_root.spec na raiz
+  - Mestre.key e session.key regeneradas; .env criado com AMTECH_CHAVE_MESTRE e AMTECH_CHAVE_SESSION
+  - .env adicionado ao .gitignore
 
 ================================================================================
 5. COMO BUILDAR E EXECUTAR

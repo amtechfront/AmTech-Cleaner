@@ -288,7 +288,6 @@ def _matar(proc):
 
 
 def _executar(job):
-    global ATIVO
     t = job.tarefa
     falhou = None
     try:

@@ -3,6 +3,11 @@ import { Anel, Botao, Card, COR, Grafico, Metrica, ROTULO, Tag, fmtData, pontuac
 import { Icone } from "../icons.jsx";
 import { statusSistema } from "../api.js";
 
+const carregando = <span className="skeleton" aria-label="Carregando" />;
+
+const dois = (n) => String(n).padStart(2, "0");
+const fmtUptime = (seg) => `${Math.floor(seg / 3600)}h ${dois(Math.floor((seg % 3600) / 60))}m ${dois(seg % 60)}s`;
+
 function resumoGeral(res) {
   const nota = pontuacao(res);
   const feitos = [res.scan, res.saude, res.seg].filter(Boolean).length;
@@ -45,7 +50,7 @@ export default function Visao({ vivo, res, alertas, naoLidos, marcarLidos, rodar
 
       <div className="grid3">
         {status.map(([nome, icone, aba, st, hora]) => (
-          <div className="card tile" key={nome}>
+          <div className={`card tile${st ? ` st-${st}` : ""}`} key={nome}>
             <div className="tile-top">
               <span className="lbl">{nome}</span>
               <span className="tile-ic"><Icone nome={icone} tamanho={16} /></span>
@@ -60,12 +65,12 @@ export default function Visao({ vivo, res, alertas, naoLidos, marcarLidos, rodar
       </div>
 
       <div className="grid">
-        <Metrica titulo="CPU" icone="chip" valor={dados ? `${dados.cpu.toFixed(0)}%` : "-"} />
-        <Metrica titulo="Memória" icone="memoria" valor={dados ? `${dados.ram.toFixed(0)}%` : "-"} />
-        <Metrica titulo="Rede" icone="rede" valor={dados ? `↓ ${dados.down.toFixed(0)}` : "-"}
-                 sub={dados ? `↑ ${dados.up.toFixed(0)} KB/s` : ""} />
+        <Metrica titulo="CPU" icone="chip" valor={dados ? `${dados.cpu.toFixed(0)}%` : carregando} />
+        <Metrica titulo="Memória" icone="memoria" valor={dados ? `${dados.ram.toFixed(0)}%` : carregando} />
+        <Metrica titulo="Rede (download)" icone="rede" valor={dados ? dados.down.toFixed(0) : carregando}
+                 unidade={dados ? "KB/s" : undefined} sub={dados ? `Upload: ${dados.up.toFixed(0)} KB/s` : ""} />
         <Metrica titulo="Portas de mineração" icone="alerta"
-                 valor={pool == null ? "-" : pool < 0 ? "sem permissão" : pool}
+                 valor={pool == null ? carregando : pool < 0 ? "sem permissão" : pool}
                  cor={pool > 0 ? "var(--bad)" : undefined} sub="conexões ativas" />
       </div>
 
@@ -111,14 +116,14 @@ export default function Visao({ vivo, res, alertas, naoLidos, marcarLidos, rodar
         </div>
       </Card>
 
-      {statusServ && (
+      {statusServ && typeof statusServ.cpu === "number" && (
         <Card titulo="Servidor AmTech Cleaner">
           <div className="scroll">
             <table>
               <tbody>
-                <tr><td>Versao</td><td>{statusServ.versao}</td></tr>
-                <tr><td>Administrador</td><td>{statusServ.admin ? "Sim" : "Nao"}</td></tr>
-                <tr><td>Uptime</td><td>{Math.floor(statusServ.uptime_seg / 3600)}h {Math.floor((statusServ.uptime_seg % 3600) / 60)}m {statusServ.uptime_seg % 60}s</td></tr>
+                <tr><td>Versão</td><td>{statusServ.versao}</td></tr>
+                <tr><td>Administrador</td><td>{statusServ.admin ? "Sim" : "Não"}</td></tr>
+                <tr><td>Uptime</td><td>{fmtUptime(statusServ.uptime_seg)}</td></tr>
                 <tr><td>CPU do servidor</td><td>{statusServ.cpu.toFixed(0)}%</td></tr>
                 <tr><td>RAM do servidor</td><td>{statusServ.ram.toFixed(0)}%</td></tr>
                 <tr><td>Hora do servidor</td><td>{statusServ.hora}</td></tr>

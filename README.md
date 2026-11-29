@@ -36,11 +36,22 @@ Este projeto adota **Versionamento Semântico (SemVer)**: `MAJOR.MINOR.PATCH`
 
 #### Melhorias recentes (v1.0.0+)
 
-- **Avatar animado do AmTechBot** — logo vetorial do assistente com triângulo do Comandante, íris, rotação contínua (12s repouso, 8s trabalhando, 4s falando), pulsação/respiração suave e glow intenso quando o app está trabalhando
-- **Avatar alinhado** — slot do avatar centralizado com o texto da marca no menu lateral
+- **Avatar animado do AmTechBot** — SVG direto com íris, olho que segue o mouse, arco que gira quando o app está trabalhando, brilho na cor do estado, sem girar a logo inteira
+- **Avatar no menu lateral** — botão do avatar dentro do slot da marca, ao lado do texto "AmTech Cleaner", ponto verde quando o modo ajuda está ligado
+- **Modo ajuda** — clique no avatar para ligar/desligar; passa o mouse sobre botões e cartões para ver explicações; balão com digitação simulada
+- **Ícones sol/lua e fechar** — ícones SVG novos no tema toggle, aviso de falhas e botão de fechar
+- **Badge de alertas não lidos** — aparece na aba "Visão geral" (corrigido de "inicio" para "visao")
+- **Título da aba dinâmico** — muda conforme a seção selecionada (ex: "Manutenção · AmTech Cleaner")
+- **Aviso de falhas** — se parte da verificação completa falhar, aparece um aviso vermelho dizendo qual
+- **Tema claro com contraste** — botão principal com texto legível, ícones visíveis, cores de status ajustadas
+- **Foco visível (teclado)** — outline em itens focados via teclado
+- **Esqueleto de carregamento** — placeholder enquanto os dados não chegam
+- **Faixa de cor nos cartões de status** — borda esquerda colorida (ok/atencao/critico)
 - **Chatbot corrigido** — endpoint CSRF corrigido (catch-22 resolvido), o chat funciona normalmente
 - **Rate limiting apenas em pontos críticos** — aplicado em auth, CSRF, configurações, ações mutantes, etc. Varreduras e leituras ficam livres
 - **Segurança CSRF** — endpoint `/api/csrf` isento de validação própria e verificação de origem
+- **Backend corrigido** — `schtasks` com timeout para não travar a varredura completa; `requirements.txt` corrigido (linha 1 corrompida); imports sem uso removidos em `server.py` e `core/manutencao.py`
+- **Segurança de chaves** — novas `mestre.key` e `session.key` geradas, `.env` com `AMTECH_CHAVE_MESTRE` e `AMTECH_CHAVE_SESSION`, ambos no `.gitignore`
 
 ### Versão 2.0.0 (Roadmap - Em desenvolvimento)
 
@@ -157,7 +168,9 @@ py -m pip install -r requirements.txt
 
 # 3. Instale dependências do frontend
 cd frontend
-npm install
+# Se houver package-lock.json antigo (versões incompatíveis com Vite 8), apague-o:
+rm -f package-lock.json
+npm install --legacy-peer-deps
 cd ..
 
 # 4. Compile o frontend

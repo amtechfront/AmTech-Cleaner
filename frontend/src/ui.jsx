@@ -39,7 +39,7 @@ export function Anel({ valor, cor }) {
   const c = 2 * Math.PI * r;
   const pct = valor == null ? 0 : valor / 100;
   return (
-    <svg viewBox="0 0 128 128" className="anel">
+    <svg viewBox="0 0 128 128" className="anel" role="img" aria-label={valor == null ? "Saúde do PC ainda não verificada" : `Saúde do PC: ${valor} de 100`}>
       <circle cx="64" cy="64" r={r} className="anel-fundo" />
       <circle cx="64" cy="64" r={r} className="anel-valor" transform="rotate(-90 64 64)"
               style={{ stroke: cor, strokeDasharray: `${c * pct} ${c}` }} />
@@ -81,14 +81,14 @@ export function Card({ titulo, acao, children, id, className = "" }) {
   );
 }
 
-export function Metrica({ titulo, valor, cor, sub, icone }) {
+export function Metrica({ titulo, valor, unidade, cor, sub, icone }) {
   return (
     <div className="card tile">
       <div className="tile-top">
         <span className="lbl">{titulo}</span>
         {icone && <span className="tile-ic"><Icone nome={icone} tamanho={16} /></span>}
       </div>
-      <div className="big" style={{ color: cor }}>{valor}</div>
+      <div className="big" style={{ color: cor }}>{valor}{unidade && <span className="unidade">{unidade}</span>}</div>
       <div className="mut peq">{sub || "\u00a0"}</div>
     </div>
   );
@@ -118,7 +118,8 @@ export function Grafico({ pontos, max, unidade = "", cor = "#22d3ee", altura = 1
   const rot = (x) => (x > 1e9 ? fmtData(x) : "");
   return (
     <div>
-      <svg className="graf" viewBox={`0 0 ${W} ${altura}`} preserveAspectRatio="none" style={{ height: altura }}>
+      <svg className="graf" viewBox={`0 0 ${W} ${altura}`} preserveAspectRatio="none" style={{ height: altura }}
+           role="img" aria-label={`Gráfico, último valor ${pontos[pontos.length - 1].y.toFixed(0)}${unidade}`}>
         <defs>
           <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor={cor} stopOpacity="0.28" />
@@ -126,7 +127,7 @@ export function Grafico({ pontos, max, unidade = "", cor = "#22d3ee", altura = 1
           </linearGradient>
         </defs>
         {[0, 0.25, 0.5, 0.75, 1].map((f) => (
-          <line key={f} x1="0" x2={W} y1={altura * f} y2={altura * f} stroke="#1c2638" />
+          <line key={f} x1="0" x2={W} y1={altura * f} y2={altura * f} className="graf-grade" />
         ))}
         <polygon points={`${linha} ${W},${altura} 0,${altura}`} fill={`url(#${gid})`} />
         <polyline points={linha} fill="none" stroke={cor} strokeWidth="2" vectorEffect="non-scaling-stroke" />
