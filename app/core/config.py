@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     BCRYPT_ROUNDS: int = 12
     FIRST_SUPERUSER_EMAIL: str = "admin@amtech.local"
     FIRST_SUPERUSER_PASSWORD: str = "Admin@123"
+    PEPPER: str = ""  # Segredo separado para hash de senha (ARGON2_PEPPER)
 
     # ===== CORS =====
     BACKEND_CORS_ORIGINS: List[str] = ["http://localhost:5050", "http://127.0.0.1:5050"]

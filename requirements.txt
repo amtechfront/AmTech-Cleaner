@@ -11,7 +11,7 @@ asyncpg>=0.29.0  # PostgreSQL driver async
 # ===== Segurança =====
 bcrypt>=4.2.0
 pyjwt[crypto]>=2.9.0
-passlib[bcrypt]>=1.7.4
+argon2-cffi>=23.1.0
 
 # ===== Configuração =====
 pydantic-settings>=2.3.0
