@@ -29,11 +29,15 @@ PADRAO = {
 
 
 def _descriptografar_chave(cfg):
-    """Devolve a chave VirusTotal descriptografada, se houver."""
+    """Devolve a chave VirusTotal descriptografada, se houver.
+
+    So a versao criptografada (virustotal_key_enc) e usada. Nao ha
+    fallback para texto puro: se nao houver versao cifrada, retorna vazio.
+    """
     enc = cfg.get("virustotal_key_enc", "") or ""
     if enc:
         return cripto.descriptografar(enc)
-    return cfg.get("virustotal_key", "") or ""
+    return ""
 
 
 def carregar():

@@ -671,11 +671,8 @@ def api_vt():
         return jsonify(ok=False, msg="Achado não encontrado. Faça uma nova varredura."), 404
     try:
         cfg = config.carregar()
-        chave = cfg.get("virustotal_key_enc", "")
-        if chave:
-            chave = cripto.descriptografar(chave)
-        else:
-            chave = cfg.get("virustotal_key", "")
+        enc = cfg.get("virustotal_key_enc", "") or ""
+        chave = cripto.descriptografar(enc) if enc else ""
         return jsonify(ok=True, **varredura.consultar_vt(f.get("exe"), chave))
     except (ValueError, OSError) as e:
         auditoria.registrar("vt_consulta", f"erro: {e}", ip=request.remote_addr or "127.0.0.1")

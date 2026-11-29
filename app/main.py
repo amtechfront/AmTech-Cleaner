@@ -9,8 +9,9 @@ from contextlib import asynccontextmanager
 from app.core.config import settings
 from app.core.database import engine, init_db, AsyncSessionLocal
 from app.core.security import pwd_context
-from app.api.v1 import auth, users, scan, audit, system
+from app.api.v1 import auth, users, scan, audit, system, secrets
 from app.models.user import User, UserRole, UserStatus
+from app.models.secret import Secret  # noqa: F401 (garante que o model seja registrado no Base.metadata)
 
 
 @asynccontextmanager
@@ -25,7 +26,11 @@ async def lifespan(app: FastAPI):
 
 
 async def create_first_superuser() -> None:
-    """Cria o primeiro superusuário se não existir"""
+    """Cria o primeiro superusuário se não existir (requer senha configurada no .env)."""
+    if not settings.FIRST_SUPERUSER_PASSWORD:
+        # Sem senha configurada: não cria superusuário automaticamente.
+        # O admin deve ser criado via endpoint de registro ou pelo próprio .env.
+        return
     from sqlalchemy import select
     async with AsyncSessionLocal() as session:
         result = await session.execute(
@@ -80,6 +85,7 @@ app.include_router(users.router, prefix=f"{settings.API_V1_STR}/users", tags=["u
 app.include_router(scan.router, prefix=f"{settings.API_V1_STR}/scans", tags=["scans"])
 app.include_router(audit.router, prefix=f"{settings.API_V1_STR}/audit", tags=["audit"])
 app.include_router(system.router, prefix=f"{settings.API_V1_STR}/system", tags=["system"])
+app.include_router(secrets.router, prefix=f"{settings.API_V1_STR}/secrets", tags=["secrets"])
 
 
 @app.get("/", tags=["root"])

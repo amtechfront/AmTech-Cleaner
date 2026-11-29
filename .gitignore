@@ -38,6 +38,7 @@ frontend/.env.production
 
 # Banco e configuracao do AmTech Cleaner (contém chaves e dados sensíveis)
 historico.db
+amtechcleaner.db
 config.json
 *.key
 .env

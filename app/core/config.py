@@ -21,11 +21,17 @@ class Settings(BaseSettings):
     # ===== Banco de Dados =====
     DATABASE_URL: str = "sqlite+aiosqlite:///./amtechcleaner.db"
 
-    # ===== Segurança =====
+    # ===== Segurança ====
     BCRYPT_ROUNDS: int = 12
     FIRST_SUPERUSER_EMAIL: str = "admin@amtech.local"
-    FIRST_SUPERUSER_PASSWORD: str = "Admin@123"
+    FIRST_SUPERUSER_PASSWORD: Optional[str] = None  # deve vir de .env (nao hardcode)
     PEPPER: str = ""  # Segredo separado para hash de senha (ARGON2_PEPPER)
+
+    # ===== Variaveis do ambiente antigo (mantidas para compatibilidade com .env) =====
+    AMTECH_CHAVE_MESTRE: Optional[str] = None
+    AMTECH_CHAVE_SESSION: Optional[str] = None
+    HOST: str = "127.0.0.1"
+    PORT: int = 5050
 
     # ===== CORS =====
     BACKEND_CORS_ORIGINS: List[str] = ["http://localhost:5050", "http://127.0.0.1:5050"]

@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from app.core.config import settings
 from app.core.database import Base
 from app.models.user import User, RefreshToken, AuditLog, Scan  # noqa: F401
+from app.models.secret import Secret  # noqa: F401
 
 # Configuração de logging do Alembic
 config = context.config

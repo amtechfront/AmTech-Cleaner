@@ -107,7 +107,9 @@ def descriptografar(token_b64: str) -> str:
         f = _fernet_de_chave(chave)
         return f.decrypt(token).decode("utf-8")
     except (InvalidToken, ValueError, Exception):
-        return token_b64
+        # Em caso de falha na descricacao, NAO devolve o texto cifrado como
+        # se fosse texto puro (evita vazamento de dados). Retorna vazio.
+        return ""
 
 
 def esta_criptografado(valor: str) -> bool:
