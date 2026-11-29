@@ -39,7 +39,7 @@ jobs:
           isort --check-only server.py core/ --profile=black || true
 
   security-audit:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout código
         uses: actions/checkout@v4
@@ -68,7 +68,7 @@ jobs:
           retention-days: 7
 
   build-and-test:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     needs: [lint-and-format, security-audit]
     steps:
       - name: Checkout código
@@ -87,7 +87,7 @@ jobs:
       - name: Verificar sintaxe dos arquivos Python
         run: |
           python -m py_compile server.py
-          python -m py_compile core/*.py
+          for f in core/*.py; do python -m py_compile "$f"; done
           echo "Sintaxe Python OK"
 
       - name: Configurar Node.js
@@ -107,10 +107,10 @@ jobs:
 
       - name: Verificar se o build foi gerado
         run: |
-          if not exist frontend\dist\index.html (
+          if [ ! -f frontend/dist/index.html ]; then
             echo "ERRO: frontend/dist/index.html não encontrado"
             exit 1
-          )
+          fi
           echo "Build do frontend OK"
 
       - name: Upload do build como artifact
