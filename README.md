@@ -34,6 +34,14 @@ Este projeto adota **Versionamento Semântico (SemVer)**: `MAJOR.MINOR.PATCH`
 | **Configurações** | Varredura automática, sensibilidade, VirusTotal, exceções, notificações |
 | **Chatbot** | Assistente interno baseado em documentação de usabilidade |
 
+#### Melhorias recentes (v1.0.0+)
+
+- **Avatar animado do AmTechBot** — logo vetorial do assistente com triângulo do Comandante, íris, rotação contínua (12s repouso, 8s trabalhando, 4s falando), pulsação/respiração suave e glow intenso quando o app está trabalhando
+- **Avatar alinhado** — slot do avatar centralizado com o texto da marca no menu lateral
+- **Chatbot corrigido** — endpoint CSRF corrigido (catch-22 resolvido), o chat funciona normalmente
+- **Rate limiting apenas em pontos críticos** — aplicado em auth, CSRF, configurações, ações mutantes, etc. Varreduras e leituras ficam livres
+- **Segurança CSRF** — endpoint `/api/csrf` isento de validação própria e verificação de origem
+
 ### Versão 2.0.0 (Roadmap - Em desenvolvimento)
 
 - [ ] Sistema de autenticação de usuários (login, cadastro, recuperação de senha)
@@ -50,9 +58,10 @@ Este projeto adota **Versionamento Semântico (SemVer)**: `MAJOR.MINOR.PATCH`
 ## 🔒 Segurança
 
 ### Implementado
+
 - Token de sessão obrigatório em requisições mutantes
 - CSRF: token no body + header `X-CSRFToken`
-- Rate limiting por IP (30 req/min)
+- Rate limiting por IP (30 req/min) — apenas em pontos críticos
 - Validação de `Origin`/`Referer`
 - Chave VirusTotal criptografada (Fernet)
 - Graceful shutdown
@@ -61,6 +70,7 @@ Este projeto adota **Versionamento Semântico (SemVer)**: `MAJOR.MINOR.PATCH`
 - WAL mode no SQLite
 
 ### Planejado (v2.0.0)
+
 - Hash de senhas com bcrypt (custo 12)
 - Tokens JWT com expiração curta + refresh tokens
 - Proteção contra SQL injection, XSS, CSRF
@@ -68,6 +78,28 @@ Este projeto adota **Versionamento Semântico (SemVer)**: `MAJOR.MINOR.PATCH`
 - Auditoria de autenticações
 
 > **Aviso:** O programa roda com privilégios de administrador e executa comandos do sistema. Use apenas em máquinas de confiança.
+
+### Rate Limiting
+
+O rate limiting (30 req/min) é aplicado **apenas em pontos críticos** da API:
+
+| Endpoint | Método | Rate Limit |
+|----------|--------|------------|
+| `/api/session/token` | POST | ✅ Sim |
+| `/api/csrf` | POST | ✅ Sim |
+| `/api/config` | POST | ✅ Sim |
+| `/api/acao` | POST | ✅ Sim |
+| `/api/corrigir` | POST | ✅ Sim |
+| `/api/quarentena` | POST | ✅ Sim |
+| `/api/manutencao` | POST | ✅ Sim |
+| `/api/limpeza` | POST | ✅ Sim |
+| `/api/vt` | POST | ✅ Sim |
+| `/api/chat` | POST | ✅ Sim |
+| `/api/sair` | POST | ✅ Sim |
+| `/api/token/renovar` | POST | ✅ Sim |
+| `/api/restaurar` | POST | ✅ Sim |
+
+**Endpoints de leitura (scan, saude, rede, alertas, histórico, config GET) ficam livres** - varreduras de ameaças não são bloqueadas pelo rate limit.
 
 ## 🏗️ Arquitetura Alvo (v2.0.0+)
 
@@ -233,28 +265,6 @@ O projeto utiliza **GitHub Actions** para integração contínua:
 Os resultados estão na aba **Actions** do GitHub.
 
 > **Nota:** O job `build-and-test` usa um loop `for f in core/*.py; do python -m py_compile "$f"; done` para compatibilidade com runners Linux do GitHub Actions.
-
-### Rate Limiting
-
-O rate limiting (30 req/min) é aplicado **apenas em pontos críticos** da API:
-
-| Endpoint | Método | Rate Limit |
-|----------|--------|------------|
-| `/api/session/token` | POST | ✅ Sim |
-| `/api/csrf` | POST | ✅ Sim |
-| `/api/config` | POST | ✅ Sim |
-| `/api/acao` | POST | ✅ Sim |
-| `/api/corrigir` | POST | ✅ Sim |
-| `/api/quarentena` | POST | ✅ Sim |
-| `/api/manutencao` | POST | ✅ Sim |
-| `/api/limpeza` | POST | ✅ Sim |
-| `/api/vt` | POST | ✅ Sim |
-| `/api/chat` | POST | ✅ Sim |
-| `/api/sair` | POST | ✅ Sim |
-| `/api/token/renovar` | POST | ✅ Sim |
-| `/api/restaurar` | POST | ✅ Sim |
-
-**Endpoints de leitura (scan, saude, rede, alertas, histórico, config GET) ficam livres** - varreduras de ameaças não são bloqueadas pelo rate limit.
 
 ### Padrão de Commits (Conventional Commits)
 
