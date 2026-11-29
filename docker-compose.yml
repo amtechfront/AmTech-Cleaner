@@ -1,0 +1,70 @@
+# docker-compose.yml - AmTech Cleaner v2.0.0
+# Ambiente de desenvolvimento e produção
+
+services:
+  # Banco de dados PostgreSQL
+  db:
+    image: postgres:16-alpine
+    container_name: amtechcleaner-db
+    environment:
+      POSTGRES_DB: amtechcleaner
+      POSTGRES_USER: amtech
+      POSTGRES_PASSWORD: amtech_dev_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U amtech -d amtechcleaner"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - amtech-network
+
+  # Backend FastAPI
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: amtechcleaner-backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://amtech:amtech_dev_password@db:5432/amtechcleaner
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-production}
+      DEBUG: "true"
+      FIRST_SUPERUSER_EMAIL: admin@amtech.local
+      FIRST_SUPERUSER_PASSWORD: ${FIRST_SUPERUSER_PASSWORD:-Admin@123}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./app:/app/app
+      - ./migrations:/app/migrations
+    networks:
+      - amtech-network
+    restart: unless-stopped
+
+  # Frontend (apenas para desenvolvimento com hot reload)
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: amtechcleaner-frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: http://localhost:8000
+    networks:
+      - amtech-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  amtech-network:
+    driver: bridge
