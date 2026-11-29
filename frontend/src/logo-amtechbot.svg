@@ -2,33 +2,49 @@
   <defs>
     <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#22d3ee" />
-      <stop offset="100%" stop-color="#3b82f6" />
+      <stop offset="50%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#6366f1" />
     </linearGradient>
     <filter id="sombra" x="-20%" y="-20%" width="140%" height="140%">
       <feDropShadow dx="0" dy="4" stdDeviation="6" flood-opacity="0.35"/>
     </filter>
+    <filter id="brilho" x="-50%" y="-50%" width="200%" height="200%">
+      <feMorphology operator="dilate" radius="3" in="SourceAlpha" result="thicken"/>
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
   </defs>
 
-  <!-- fundo circular -->
-  <circle cx="100" cy="100" r="88" fill="url(#grad)" filter="url(#sombra)"/>
+  <!-- Animação de pulsação do círculo externo -->
+  <circle cx="100" cy="100" r="88" fill="url(#grad)" filter="url(#sombra)">
+    <animate attributeName="r" values="88;92;88" dur="3s" repeatCount="indefinite"/>
+    <animate attributeName="fill" values="#22d3ee;#3b82f6;#22d3ee" dur="4s" repeatCount="indefinite"/>
+  </circle>
 
-  <!-- visor do robô / olho central -->
-  <circle cx="100" cy="100" r="30" fill="#ffffff" opacity="0.95"/>
-  <circle cx="100" cy="100" r="14" fill="#0ea5e9"/>
+  <!-- Triângulo do Comandante (olho central) -->
+  <polygon points="100,40 140,160 60,160" fill="#ffffff" opacity="0.95">
+    <animate attributeName="fill" values="#ffffff;#e0f7fa;#ffffff" dur="3s" repeatCount="indefinite"/>
+  </polygon>
 
-  <!-- antenas laterais -->
+  <!-- Íris (olho) central -->
+  <circle cx="100" cy="100" r="14" fill="#0ea5e9">
+    <animate attributeName="fill" values="#0ea5e9;#3b82f6;#0ea5e9" dur="2s" repeatCount="indefinite"/>
+    <animate attributeName="r" values="14;16;14" dur="2s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Antenas laterais -->
   <line x1="68" y1="62" x2="56" y2="42" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
   <line x1="132" y1="62" x2="144" y2="42" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
 
-  <!-- brilho superior -->
+  <!-- Brilho superior -->
   <ellipse cx="100" cy="78" rx="34" ry="14" fill="#ffffff" opacity="0.25"/>
 
-  <!-- detalhes de circuito nas laterais -->
+  <!-- Detalhes de circuito nas laterais -->
   <path d="M34 100 Q60 100 100 100" stroke="rgba(255,255,255,0.35)" stroke-width="3" fill="none"/>
   <path d="M100 100 Q140 100 166 100" stroke="rgba(255,255,255,0.35)" stroke-width="3" fill="none"/>
   <circle cx="72" cy="100" r="4" fill="rgba(255,255,255,0.5)"/>
   <circle cx="128" cy="100" r="4" fill="rgba(255,255,255,0.5)"/>
 
-  <!-- marca AM -->
+  <!-- Marca AM -->
   <text x="100" y="122" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="16" fill="#ffffff" opacity="0.9">A</text>
 </svg>

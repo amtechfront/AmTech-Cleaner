@@ -4,8 +4,11 @@ import logo from "./logo-amtechbot.svg?url";
 const semMovimento = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * Avatar com a logo do AmTechBot (triangulo).
- * - pulsa suavemente e fica mais intenso quando o app esta trabalhando
+ * Avatar com a logo do AmTechBot (triângulo do Comandante).
+ * - Pulsa suavemente (respiração)
+ * - Gira lentamente
+ * - Fica mais intenso quando o app está trabalhando
+ * - Íris muda de cor conforme o estado
  */
 export default function Avatar({ tamanho = 120, cor = "#22d3ee", rapido = false, trabalhando = false, falando = false, className = "" }) {
   const svg = useRef(null);
@@ -14,17 +17,28 @@ export default function Avatar({ tamanho = 120, cor = "#22d3ee", rapido = false,
     if (semMovimento()) return undefined;
     const el = svg.current;
     if (!el) return;
+
+    // Animação de respiração (escala sutil)
     let quadro = 0;
     const laco = (agora) => {
       quadro = requestAnimationFrame(laco);
-      const escala = 1 + Math.sin(agora / 900) * 0.03;
+      const escala = 1 + Math.sin(agora / 1200) * 0.04;
       el.style.transform = `scale(${escala.toFixed(3)})`;
-      if (trabalhando || rapido) el.style.filter = `drop-shadow(0 0 12px ${cor}) brightness(1.15)`;
-      else el.style.filter = "";
+
+      if (trabalhando || rapido) {
+        el.style.filter = `drop-shadow(0 0 16px ${cor}) brightness(1.2)`;
+        el.style.animation = "girar 8s linear infinite";
+      } else if (falando) {
+        el.style.filter = `drop-shadow(0 0 20px #fbbf24) brightness(1.2)`;
+        el.style.animation = "girar 4s linear infinite";
+      } else {
+        el.style.filter = "";
+        el.style.animation = "girar 12s linear infinite";
+      }
     };
     quadro = requestAnimationFrame(laco);
     return () => cancelAnimationFrame(quadro);
-  }, [trabalhando, rapido, cor]);
+  }, [trabalhando, rapido, falando, cor]);
 
   return (
     <svg ref={svg} className={`av ${rapido ? "rapido" : ""} ${falando ? "falando" : ""} ${className}`}
