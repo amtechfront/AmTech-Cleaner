@@ -314,7 +314,7 @@ O projeto utiliza **GitHub Actions** para integração contínua:
 - **Jobs**:
   1. `lint-and-format` — flake8, black, isort
   2. `security-audit` — `pip-audit` para vulnerabilidades Python
-  3. `build-and-test` — `py_compile`, `npm ci`, `npm run build`
+  - **Job `build-and-test`**: `py_compile`, `npm install --legacy-peer-deps`, `npm run build`
   4. `deploy` — deploy simulado (apenas na `main`)
 - **Dependabot**: atualizações automáticas de dependências
 

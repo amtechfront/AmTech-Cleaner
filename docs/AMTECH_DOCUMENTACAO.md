@@ -144,7 +144,7 @@ Tarefas disponíveis (executadas em segundo plano com saída ao vivo):
 - **Exceções (ignorar):** Lista de caminhos que o app ignora na varredura.
 - **Limite de CPU:** Acima de qual % um processo é candidato a suspeito (padrão: 60%).
 - **Idade mínima para limpeza:** Quantas horas um arquivo deve ter para ser considerado removível (padrão: 24h).
-- **Chave VirusTotal:** Armazenada criptografada (Fernet) em disco.
+- **Chave VirusTotal:** Armazenada criptografada (Fernet com chave derivada via Argon2id + salt + pepper) em disco.
 
 ### 4.11 Assistente e Modo Ajuda
 
@@ -162,6 +162,7 @@ Tarefas disponíveis (executadas em segundo plano com saída ao vivo):
 - **Rate limiting:** Máximo 30 requisições por IP por janela de 60 segundos.
 - **Headers de segurança:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store`.
 - **Hosts permitidos:** Apenas `127.0.0.1:5050` e `localhost:5050`.
+- **Criptografia de dados sensíveis:** Chave mestre derivada via **Argon2id** (KDF) a partir de `pepper` secreto + `salt` aleatório por operação. Usada com **Fernet** para cifrar/descifrar dados (chave VirusTotal, token de sessão). Sem o `pepper.key` não é possível descriptografar.
 
 ---
 
@@ -270,7 +271,7 @@ AmTechCleaner/
 │   ├── auth.py            # Token de sessão + CSRF
 │   ├── caminhos.py        # Pastas do programa
 │   ├── config.py          # Configurações
-│   ├── cripto.py          # Fernet (chaves cifradas)
+│   ├── cripto.py          # Fernet (chaves cifradas, derivação via Argon2id + salt + pepper)
 │   ├── db.py              # SQLite (historico.db)
 │   ├── limpeza.py         # Arquivos temporários
 │   ├── correcoes.py       # Correções rápidas

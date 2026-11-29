@@ -20,7 +20,7 @@ Classificacao geral de risco: ALTO (por design, executa como administrador)
 Nivel de seguranca implementado: AVANCADO (apos todas as correcoes)
 
 Correcoes implementadas (baseado no padrao AmTechBot):
-- Criptografia Fernet para dados sensiveis (chave VirusTotal, token de sessao)
+- Criptografia Argon2id + salt + pepper + Fernet para dados sensiveis (chave VirusTotal, token de sessao)
 - Token de sessao obrigatorio em requisicoes mutantes
 - CSRF protection (token no body + header X-CSRFToken)
 - Rate limiting simples por IP (30 req/60s)
@@ -211,7 +211,7 @@ Recomendacao pendente:
 | Verificacao de origem | AUSENTE | BAIXO | Origin/Referer implementado |
 | Injecao de comando | ALTO | MEDIO | Escape parcial, pendente refatoracao |
 | Privilegiados | ALTO | ALTO | UAC necessario, impacto alto |
-| Dados sensiveis | MEDIO | BAIXO | Fernet implementado |
+|| Dados sensiveis | MEDIO | BAIXO | Argon2id + salt + pepper + Fernet implementado ||
 | Race conditions | MEDIO | BAIXO | Lock em ULTIMOS |
 | Graceful shutdown | ALTO | BAIXO | Flag + timer implementado |
 | Path traversal | BAIXO | BAIXO | Validacao implementada |

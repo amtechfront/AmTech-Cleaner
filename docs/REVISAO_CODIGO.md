@@ -29,7 +29,7 @@ AmTechCleaner/
 │   ├── auth.py               # Token de sessão + CSRF
 │   ├── caminhos.py           # Pastas do programa
 │   ├── config.py             # Configurações
-│   ├── cripto.py             # Criptografia Fernet
+│   ├── cripto.py             # Criptografia Fernet com derivação via Argon2id + salt + pepper
 │   ├── db.py                 # Banco SQLite (WAL mode)
 │   ├── limpeza.py            # Limpeza de temporários
 │   ├── correcoes.py          # Correções automáticas Windows
