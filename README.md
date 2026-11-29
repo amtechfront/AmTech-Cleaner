@@ -12,15 +12,13 @@ Ele roda apenas em `localhost` (superfície de ataque limitada) e executa açõe
 
 Este projeto adota **Versionamento Semântico (SemVer)**: `MAJOR.MINOR.PATCH`
 
-|| Versão | Status | Data | Descrição ||
-||--------|--------|------|-----------||
-|| **2.0.0** | Lançada | 29/11/2026 | Avatar reescrito, modo ajuda, tema claro, backend corrigido, segurança de chaves, executável PyInstaller ||
-|| **1.0.0** | Estável | 28/11/2026 | Versão inicial com varredura, saúde, segurança, limpeza, quarentena, manutenção ||
-|| **0.1.0** | Planejado | — | Roadmap: autenticação, PostgreSQL, monitoramento em tempo real, API pública ||
+| Versão | Status | Data | Descrição |
+|--------|--------|------|-----------|
+| **2.0.0** | Lançada | 29/11/2026 | Avatar reescrito, modo ajuda, tema claro, backend corrigido, segurança de chaves, executável PyInstaller |
+| **1.0.0** | Estável | 28/11/2026 | Versão inicial com varredura, saúde, segurança, limpeza, quarentena, manutenção |
+| **0.1.0** | Planejado | — | Roadmap: autenticação, PostgreSQL, monitoramento em tempo real, API pública |
 
 ## 🚀 Funcionalidades
-
-### Versão 1.0.0 (Atual)
 
 | Módulo | O que faz |
 |--------|-----------|
@@ -28,40 +26,21 @@ Este projeto adota **Versionamento Semântico (SemVer)**: `MAJOR.MINOR.PATCH`
 | **Segurança** | Varredura de ameaças, segurança do Windows (Defender, firewall, UAC, RDP, SMBv1), quarentena |
 | **Hardware** | Saúde de discos (S.M.A.R.T.), memória, temperaturas, erros do sistema |
 | **Rede** | Velocidade, conexões ativas, portas abertas, detecção de pools de mineração |
+| **Histórico** | Gráficos, métricas, últimas varreduras, histórico de ações |
 | **Limpeza** | Arquivos temporários, pastas maiores do perfil |
 | **Manutenção** | DNS, IP, SFC, DISM, CHKDSK, winget, Windows Update, MRT, Defender |
-| **Histórico** | Gráficos, métricas, últimas varreduras, histórico de ações |
+| **Relatório** | Resumo completo para imprimir ou salvar em PDF |
 | **Configurações** | Varredura automática, sensibilidade, VirusTotal, exceções, notificações |
 | **Chatbot** | Assistente interno baseado em documentação de usabilidade |
 
-#### Melhorias recentes (v1.0.0+)
+### Melhorias da versão 2.0.0
 
-- **Avatar animado do AmTechBot** — SVG direto com íris, olho que segue o mouse, arco que gira quando o app está trabalhando, brilho na cor do estado, sem girar a logo inteira
-- **Avatar no menu lateral** — botão do avatar dentro do slot da marca, ao lado do texto "AmTech Cleaner", ponto verde quando o modo ajuda está ligado
-- **Modo ajuda** — clique no avatar para ligar/desligar; passa o mouse sobre botões e cartões para ver explicações; balão com digitação simulada
-- **Ícones sol/lua e fechar** — ícones SVG novos no tema toggle, aviso de falhas e botão de fechar
-- **Badge de alertas não lidos** — aparece na aba "Visão geral" (corrigido de "inicio" para "visao")
-- **Título da aba dinâmico** — muda conforme a seção selecionada (ex: "Manutenção · AmTech Cleaner")
-- **Aviso de falhas** — se parte da verificação completa falhar, aparece um aviso vermelho dizendo qual
-- **Tema claro com contraste** — botão principal com texto legível, ícones visíveis, cores de status ajustadas
-- **Foco visível (teclado)** — outline em itens focados via teclado
-- **Esqueleto de carregamento** — placeholder enquanto os dados não chegam
-- **Faixa de cor nos cartões de status** — borda esquerda colorida (ok/atencao/critico)
-- **Chatbot corrigido** — endpoint CSRF corrigido (catch-22 resolvido), o chat funciona normalmente
-- **Rate limiting apenas em pontos críticos** — aplicado em auth, CSRF, configurações, ações mutantes, etc. Varreduras e leituras ficam livres
-- **Segurança CSRF** — endpoint `/api/csrf` isento de validação própria e verificação de origem
-- **Backend corrigido** — `schtasks` com timeout para não travar a varredura completa; `requirements.txt` corrigido (linha 1 corrompida); imports sem uso removidos em `server.py` e `core/manutencao.py`
-- **Segurança de chaves** — novas `mestre.key` e `session.key` geradas, `.env` com `AMTECH_CHAVE_MESTRE` e `AMTECH_CHAVE_SESSION`, ambos no `.gitignore`
-
-### Versão 2.0.0 (Lançada - 29/11/2026)
-
-Já entregue:
 - **Avatar animado do AmTechBot** — SVG direto com íris, olho que segue o mouse, arco que gira quando o app está trabalhando, brilho na cor do estado
 - **Avatar no menu lateral** — botão do avatar dentro do slot da marca, ponto verde quando o modo ajuda está ligado
-- **Modo ajuda** — clique no avatar para ligar/desligar; balão explicativo ao passar o mouse
+- **Modo ajuda** — clique no avatar para ligar/desligar; balão explicativo ao passar o mouse sobre botões e cartões
 - **Ícones sol/lua e fechar** — ícones SVG novos no tema toggle
 - **Badge de alertas não lidos** — aparece na aba "Visão geral"
-- **Título da aba dinâmico** — muda conforme a seção selecionada
+- **Título da aba dinâmico** — muda conforme a seção selecionada (ex: "Manutenção · AmTech Cleaner")
 - **Aviso de falhas** — aviso vermelho quando parte da verificação completa falhar
 - **Tema claro com contraste** — botão principal com texto legível, ícones visíveis
 - **Foco visível (teclado)** — outline em itens focados via teclado
@@ -70,7 +49,7 @@ Já entregue:
 - **Backend corrigido** — `schtasks` com timeout para não travar a varredura completa; `requirements.txt` corrigido; imports sem uso removidos
 - **Segurança de chaves** — novas `mestre.key` e `session.key`, `.env` com `AMTECH_CHAVE_MESTRE` e `AMTECH_CHAVE_SESSION`, ambos no `.gitignore`
 
-#### Roadmap futuro (pós 2.0.0)
+### Roadmap futuro (pós 2.0.0)
 
 - [ ] Sistema de autenticação de usuários (login, cadastro, recuperação de senha)
 - [ ] Autenticação JWT com refresh tokens
@@ -97,7 +76,7 @@ Já entregue:
 - Auditoria de ações (log + SQLite)
 - WAL mode no SQLite
 
-### Planejado (v2.0.0)
+### Planejado (futuro)
 
 - Hash de senhas com bcrypt (custo 12)
 - Tokens JWT com expiração curta + refresh tokens
@@ -109,66 +88,24 @@ Já entregue:
 
 ### Rate Limiting
 
-O rate limiting (30 req/min) é aplicado **apenas em pontos críticos** da API:
+O rate limiting (30 req/min) é aplicado apenas em pontos críticos da API. Endpoints de leitura (`/api/scan`, `/api/saude`, `/api/rede`, `/api/alertas`, `/api/historico`, `/api/config` GET) ficam livres.
 
-| Endpoint | Método | Rate Limit |
-|----------|--------|------------|
-| `/api/session/token` | POST | ✅ Sim |
-| `/api/csrf` | POST | ✅ Sim |
-| `/api/config` | POST | ✅ Sim |
-| `/api/acao` | POST | ✅ Sim |
-| `/api/corrigir` | POST | ✅ Sim |
-| `/api/quarentena` | POST | ✅ Sim |
-| `/api/manutencao` | POST | ✅ Sim |
-| `/api/limpeza` | POST | ✅ Sim |
-| `/api/vt` | POST | ✅ Sim |
-| `/api/chat` | POST | ✅ Sim |
-| `/api/sair` | POST | ✅ Sim |
-| `/api/token/renovar` | POST | ✅ Sim |
-| `/api/restaurar` | POST | ✅ Sim |
+Endpoints com rate limiting:
+- `/api/session/token` — POST
+- `/api/csrf` — POST
+- `/api/config` — POST
+- `/api/acao` — POST
+- `/api/corrigir` — POST
+- `/api/quarentena` — POST
+- `/api/manutencao` — POST
+- `/api/limpeza` — POST
+- `/api/vt` — POST
+- `/api/chat` — POST
+- `/api/sair` — POST
+- `/api/token/renovar` — POST
+- `/api/restaurar` — POST
 
-**Endpoints de leitura (scan, saude, rede, alertas, histórico, config GET) ficam livres** - varreduras de ameaças não são bloqueadas pelo rate limit.
-
-## 🏗️ Arquitetura Alvo (v2.0.0+)
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    Frontend (React + TypeScript)            │
-│  Login  │  Dashboard  │  Configurações  │  Relatórios      │
-└─────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────┐
-│                 API Gateway (FastAPI/Flask)                 │
-│  Auth (JWT)  │  Varredura  │  Manutenção  │  Relatórios    │
-└─────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────┐
-│              Camada de Serviço + Repositório                │
-│  Usuários  │  Varreduras  │  Alertas  │  Auditoria         │
-└─────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────┐
-│                    Banco de Dados (PostgreSQL)              │
-│  users  │  roles  │  scans  │  findings  │  audit_log      │
-└─────────────────────────────────────────────────────────────┘
-```
-
-### Stack Tecnológica (atual)
-
-|| Camada | Ferramenta ||
-||--------|-----------||
-|| Backend | Flask + Python 3.14 ||
-|| Frontend | React + Vite (JavaScript/JSX) ||
-|| Banco | SQLite (WAL mode) ||
-|| Empacotamento | PyInstaller (UAC admin) ||
-|| Testes | pyflakes (backend), vitest (frontend, não há testes ainda) ||
-|| Segurança | pip-audit, Fernet (criptografia), CSRF, rate limiting ||
-|| Documentação | Markdown (README, CHANGELOG, docs/) ||
-
-### Arquitetura Alvo (futuro — pós 2.0.0)
+## 🏗️ Arquitetura Alvo (futuro — pós 2.0.0)
 
 ```text
 ┌─────────────────────────────────────────────────────────────┐
@@ -195,22 +132,34 @@ O rate limiting (30 req/min) é aplicado **apenas em pontos críticos** da API:
 └─────────────────────────────────────────────────────────────┘
 ```
 
+### Stack Tecnológica (atual)
+
+| Camada | Ferramenta |
+|--------|-----------|
+| Backend | Flask + Python 3.14 |
+| Frontend | React + Vite (JavaScript/JSX) |
+| Banco | SQLite (WAL mode) |
+| Empacotamento | PyInstaller (UAC admin) |
+| Testes | pyflakes (backend), vitest (frontend, sem testes ainda) |
+| Segurança | pip-audit, Fernet (criptografia), CSRF, rate limiting |
+| Documentação | Markdown (README, CHANGELOG, docs/) |
+
 ### Stack Tecnológica (planejado para o futuro)
 
-|| Camada | Ferramenta | Justificativa ||
-||--------|-----------|---------------||
-|| Backend | FastAPI + Python 3.14 | Async, tipo estático, documentação automática ||
-|| Frontend | React + TypeScript + Vite | Tipo estático, build rápido, ecossistema vasto ||
-|| Banco | PostgreSQL 16 | Relacional, ACID, ecossistema maduro ||
-|| ORM | SQLAlchemy 2.0 | Mapeamento objeto-relacional robusto ||
-|| Migrações | Alembic | Versionamento de schema ||
-|| Autenticação | JWT + Refresh Tokens | Stateless, escalável ||
-|| Hash de senha | bcrypt | Seguro, amplamente auditado ||
-|| Testes | pytest + vitest | Cobertura de backend e frontend ||
-|| Container | Docker + Docker Compose | Reprodutibilidade de ambiente ||
-|| CI/CD | GitHub Actions | Integração com repositório ||
-|| Segurança | pip-audit, npm audit | Detecção de vulnerabilidades ||
-|| Documentação | OpenAPI/Swagger | Documentação automática da API ||
+| Camada | Ferramenta | Justificativa |
+|--------|-----------|---------------|
+| Backend | FastAPI + Python 3.14 | Async, tipo estático, documentação automática |
+| Frontend | React + TypeScript + Vite | Tipo estático, build rápido, ecossistema vasto |
+| Banco | PostgreSQL 16 | Relacional, ACID, ecossistema maduro |
+| ORM | SQLAlchemy 2.0 | Mapeamento objeto-relacional robusto |
+| Migrações | Alembic | Versionamento de schema |
+| Autenticação | JWT + Refresh Tokens | Stateless, escalável |
+| Hash de senha | bcrypt | Seguro, amplamente auditado |
+| Testes | pytest + vitest | Cobertura de backend e frontend |
+| Container | Docker + Docker Compose | Reprodutibilidade de ambiente |
+| CI/CD | GitHub Actions | Integração com repositório |
+| Segurança | pip-audit, npm audit | Detecção de vulnerabilidades |
+| Documentação | OpenAPI/Swagger | Documentação automática da API |
 
 ## 📦 Instalação em desenvolvimento
 
@@ -344,13 +293,13 @@ AmTechCleaner/
 
 ## 🌍 Variáveis de ambiente
 
-|| Variável | Descrição | Padrão ||
-||----------|-----------|--------||
-|| `AMTECH_CHAVE_MESTRE` | Chave mestra para criptografia de dados sensíveis (Fernet) | Gerada em `core/mestre.key` ||
-|| `AMTECH_CHAVE_SESSION` | Chave de sessão para tokens de autenticação | Gerada em `core/session.key` ||
-|| `AMTECH_SEM_ADMIN` | Desativa elevação automática de admin | Não definido ||
-|| `AMTECH_NO_ADMIN` | Desativa elevação automática de admin | Não definido ||
-|| `APPDATA` | Pasta de dados do Windows | Padrão do Windows ||
+| Variável | Descrição | Padrão |
+|----------|-----------|--------|
+| `AMTECH_CHAVE_MESTRE` | Chave mestra para criptografia de dados sensíveis (Fernet) | Gerada em `core/mestre.key` |
+| `AMTECH_CHAVE_SESSION` | Chave de sessão para tokens de autenticação | Gerada em `core/session.key` |
+| `AMTECH_SEM_ADMIN` | Desativa elevação automática de admin | Não definido |
+| `AMTECH_NO_ADMIN` | Desativa elevação automática de admin | Não definido |
+| `APPDATA` | Pasta de dados do Windows | Padrão do Windows |
 
 > As chaves `mestre.key` e `session.key` são geradas automaticamente na primeira execução se não existirem. Elas são sensíveis — nunca as commite. Elas já estão no `.gitignore`.
 
