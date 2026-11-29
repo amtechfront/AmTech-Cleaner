@@ -232,6 +232,8 @@ O projeto utiliza **GitHub Actions** para integração contínua:
 
 Os resultados estão na aba **Actions** do GitHub.
 
+> **Nota:** O job `build-and-test` usa um loop `for f in core/*.py; do python -m py_compile "$f"; done` para compatibilidade com runners Linux do GitHub Actions.
+
 ### Padrão de Commits (Conventional Commits)
 
 ```
