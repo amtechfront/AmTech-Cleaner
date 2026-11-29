@@ -52,10 +52,34 @@ _enquanto_roda = True   # flag para encerramento graceful
 
 # ---------- rate limiting simples ----------
 _rate_lock = threading.Lock()
+# ---------- rate limiting simples ----------
+# Aplicado APENAS em pontos críticos (auth, ações mutantes, configurações).
+# Varreduras e leituras (scan, saude, rede, etc.) ficam livres.
+_rate_lock = threading.Lock()
 _rate_contador = defaultdict(list)  # ip -> [timestamps]
 _RATE_LIMITE = 30      # requisicoes por janela
 _RATE_JANELA = 60      # segundos
 
+# Endpoints que exigem rate limiting (pontos sensíveis/criticos)
+_RATE_LIMIT_ENDPOINTS = {
+    "/api/session/token",   # obter token de sessao
+    "/api/csrf",            # obter token CSRF
+    "/api/config",          # alterar configuracoes (POST)
+    "/api/acao",            # ações sobre achados (encerrar, quarentena, ignorar)
+    "/api/corrigir",        # aplicacoes de correcoes
+    "/api/quarentena",      # ações de quarentena
+    "/api/manutencao",      # tarefas de manutencao
+    "/api/limpeza",         # limpeza de temporarios
+    "/api/vt",              # consulta VirusTotal
+    "/api/chat",            # chatbot
+    "/api/sair",            # encerrar aplicacao
+    "/api/token/renovar",   # renovar token de sessao
+    "/api/restaurar",       # importar backup de configuracoes
+}
+
+def _precisa_rate_limit():
+    """Devolve True se o endpoint atual deve ter rate limiting."""
+    return request.path in _RATE_LIMIT_ENDPOINTS
 
 def _rate_limite_ok():
     ip = request.remote_addr or "local"
@@ -124,8 +148,9 @@ def proteger():
     # arquivos estaticos (JS, CSS, imagens, favicon) nao precisam de auth/CSRF
     if request.path.startswith("/assets/") or request.path == "/favicon.svg":
         return None
-    # rate limiting
-    if not _rate_limite_ok():
+    # rate limiting apenas em pontos críticos (auth, ações mutantes, configurações)
+    # varreduras e leituras (scan, saude, rede, etc.) ficam livres
+    if _precisa_rate_limit() and not _rate_limite_ok():
         abort(429)  # Muitas requisicoes
     # defesa contra paginas de fora
     if request.host not in HOSTS_OK:
