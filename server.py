@@ -95,7 +95,7 @@ def _rate_limite_ok():
 
 # ---------- autenticacao / CSRF ----------
 ENDPOINTOS_SEM_AUTH = {"/api/info", "/", "/api/csrf"}   # GET publicos + csrf (gera token, nao exige CSRF proprio)
-ENDPOINTOS_GET_SEM_AUTH = {"/api/live", "/api/scan", "/api/saude", "/api/seguranca",
+ENDPOINTOS_GET_SEM_AUTH = {"/api/session/token", "/api/live", "/api/scan", "/api/saude", "/api/seguranca",
                           "/api/rede", "/api/alertas", "/api/historico",
                           "/api/historico/metrica", "/api/config", "/api/quarentena",
                           "/api/manutencao", "/api/manutencao/job",
@@ -121,6 +121,9 @@ def _requer_csrf():
     """Verifica CSRF token (body + header X-CSRFToken) em requisicoes mutantes."""
     if request.method in ("GET", "HEAD", "OPTIONS"):
         return None
+    # /api/csrf GERA o token CSRF, nao pode exigir CSRF proprio (catch-22)
+    if request.path == "/api/csrf":
+        return None
     # auth ja validou, agora CSRF
     dados = request.get_json(silent=True) or {}
     token_body = dados.get("csrf_token")
@@ -133,6 +136,9 @@ def _requer_csrf():
 def _requer_origem():
     """Verifica Origin/Referer header para requisicoes mutantes (CSRF de navegador)."""
     if request.method in ("GET", "HEAD", "OPTIONS"):
+        return None
+    # /api/csrf GERA o token CSRF, nao pode exigir origem propria (catch-22)
+    if request.path == "/api/csrf":
         return None
     origem = request.headers.get("Origin") or request.headers.get("Referer")
     if not origem:
