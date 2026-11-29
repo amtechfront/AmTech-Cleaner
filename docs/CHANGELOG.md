@@ -29,7 +29,7 @@ e este projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/
 - `src/ui.jsx`: `Metrica` aceita prop `unidade`, `Anel` e `Grafico` com `role="img"` e `aria-label`, grade do gráfico via classe CSS `graf-grade`
 - `src/abas/Visao.jsx`: métricas com esqueleto de carregamento, `Rede (download)` com unidade `KB/s`, `fmtUptime` para servidor, proteção contra `statusServ.cpu` não numérico, acento em "Versão"/"Não"
 - `src/styles.css`: tema claro/escuro revisado, `.nav` com scroll no mobile, `.slot-lat` e `.av-btn` alinhados, `.card:hover` sem box-shadow pesado, `.spin` com `color-mix`, refinamentos v2.1 (avatar, foco, transições, carregando, cartões, avisos, gráficos, celular)
-- `src/package.json`: `@vitejs/plugin-react` ^6.3.0, `vite` ^8.4.0, `vitest` ^4.1.12 (compatíveis com Vite 8)
+- `src/package.json`: `@vitejs/plugin-react` ^4.3.0, `vite` ^6.0.0, `vitest` ^4.1.12 (estáveis e compatíveis com Node 24)
 - `frontend/package-lock.json`: removido antes do `npm install --legacy-peer-deps` (versões incompatíveis com Vite 8)
 - `requirements.txt`: linha 1 corrompida (`car# ===== Core =====`) corrigida para `# ===== Core =====`
 - `core/varredura.py`: `subprocess.run(["schtasks", ...])` com `timeout=10` e captura de `subprocess.TimeoutExpired` (evitava travamento indefinido da varredura completa); `amostra_seg` reduzido de 6s para 2s

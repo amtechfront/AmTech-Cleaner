@@ -138,7 +138,7 @@ Endpoints com rate limiting:
 | Camada | Ferramenta |
 |--------|-----------|
 | Backend | Flask + Python 3.14 |
-| Frontend | React + Vite (JavaScript/JSX) |
+| Frontend | React + Vite 6 (JavaScript/JSX) |
 | Banco | SQLite (WAL mode) |
 | Empacotamento | PyInstaller (UAC admin) |
 | Testes | pyflakes (backend), vitest (frontend, sem testes ainda) |
@@ -251,7 +251,7 @@ AmTechCleaner/
 │   │   ├── abas/             # 10 abas (sem Início)
 │   │   ├── slots.js          # Registro de slots (mantido)
 │   │   ├── dist/             # Build compilado
-│   │   ├── package.json          # @vitejs/plugin-react ^6.3.0, vitest ^4.1.12
+│   │   ├── package.json          # @vitejs/plugin-react ^4.3.0, vite ^6.0.0, vitest ^4.1.12
 │   │   └── vite.config.js
 ├── dist/                     # Executável gerado (AmTechCleaner.exe)
 ├── scripts/                  # Scripts auxiliares (iniciar.bat, build.bat)

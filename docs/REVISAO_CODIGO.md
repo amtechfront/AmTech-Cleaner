@@ -51,10 +51,10 @@ AmTechCleaner/
 │   │   ├── abas/             # 10 abas (sem Início)
 │   │   ├── slots.js          # Registro de slots (mantido)
 │   │   └── ...               # (Inicio.jsx e orbita.js removidos)
-│   ├── dist/                 # Build compilado
-│   ├── package.json
+│   ├── dist/                     # Build compilado
+│   ├── package.json          # @vitejs/plugin-react ^4.3.0, vite ^6.0.0, vitest ^4.1.12
 │   └── vite.config.js
-├── dist/AmTechCleaner.exe    # Executável gerado
+└── dist/AmTechCleaner.exe    # Executável gerado
 
 ================================================================================
 2. MODULARIZACAO REALIZADA
