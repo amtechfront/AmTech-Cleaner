@@ -4,7 +4,7 @@ Utilitário de sistema profissional para Windows que combina varredura de ameaç
 
 ## 📋 Visão geral
 
-O **AmTech Cleaner** é um aplicativo desktop construído com **Flask (backend)** + **React (frontend)**, empacotado com **PyInstaller** para distribuição como executável Windows com privilégios de administrador (UAC).
+O **AmTech Cleaner** é um aplicativo desktop construído com **Flask (backend)** + **React (frontend)** e **FastAPI/SQLAlchemy (API v1 futura)**, empacotado com **PyInstaller** para distribuição como executável Windows com privilégios de administrador (UAC).
 
 Ele roda apenas em `localhost` (superfície de ataque limitada) e executa ações privilegiadas no sistema quando iniciado como administrador.
 
@@ -14,6 +14,7 @@ Este projeto adota **Versionamento Semântico (SemVer)**: `MAJOR.MINOR.PATCH`
 
 | Versão | Status | Data | Descrição |
 |--------|--------|------|-----------|
+| **2.0.1** | Lançada | 29/11/2026 | Criptografia de segredos no banco de dados, remoção de senhas hardcoded, fallback de texto puro eliminado, endpoints `/api/v1/secrets/` |
 | **2.0.0** | Lançada | 29/11/2026 | Avatar reescrito, modo ajuda, tema claro, backend corrigido, segurança de chaves, executável PyInstaller |
 | **1.0.0** | Estável | 28/11/2026 | Versão inicial com varredura, saúde, segurança, limpeza, quarentena, manutenção |
 | **0.1.0** | Planejado | — | Roadmap: autenticação, PostgreSQL, monitoramento em tempo real, API pública |
@@ -32,6 +33,7 @@ Este projeto adota **Versionamento Semântico (SemVer)**: `MAJOR.MINOR.PATCH`
 | **Relatório** | Resumo completo para imprimir ou salvar em PDF |
 | **Configurações** | Varredura automática, sensibilidade, VirusTotal, exceções, notificações |
 | **Chatbot** | Assistente interno baseado em documentação de usabilidade |
+| **Segredos (API v1)** | Armazenamento criptografado de chaves de API e senhas no banco de dados (tabela `secrets`) |
 
 ### Melhorias da versão 2.0.0
 
@@ -47,35 +49,36 @@ Este projeto adota **Versionamento Semântico (SemVer)**: `MAJOR.MINOR.PATCH`
 - **Esqueleto de carregamento** — placeholder enquanto os dados não chegam
 - **Faixa de cor nos cartões de status** — borda esquerda colorida (ok/atencao/critico)
 - **Backend corrigido** — `schtasks` com timeout para não travar a varredura completa; `requirements.txt` corrigido; imports sem uso removidos
-- **Segurança de chaves** — novas `mestre.key`, `session.key` e `pepper.key` geradas com **Argon2id + salt + pepper**. A chave mestre e o token de sessao são derivados via Argon2id (KDF) e depois cifrados com Fernet. `.env` com `AMTECH_CHAVE_MESTRE` e `AMTECH_CHAVE_SESSION`, ambos no `.gitignore`.
+- **Segurança de chaves** — novas `mestre.key`, `session.key` e `pepper.key` geradas com **Argon2id + salt + pepper**. A chave mestre e o token de sessão são derivados via Argon2id (KDF) e depois cifrados com Fernet. `.env` com `AMTECH_CHAVE_MESTRE` e `AMTECH_CHAVE_SESSION`, ambos no `.gitignore`.
 
-### Roadmap futuro (pós 2.0.0)
+### Melhorias da versão 2.0.1 (segurança de segredos no banco)
 
-- [ ] Sistema de autenticação de usuários (login, cadastro, recuperação de senha)
-- [ ] Autenticação JWT com refresh tokens
-- [ ] Controle de acesso baseado em roles (admin, operador, leitor)
-- [ ] Banco de dados relacional (PostgreSQL/SQLite) com migrações (Alembic)
-- [ ] Auditoria completa de todas as ações do usuário
-- [ ] API REST versionada (/api/v1/, /api/v2/)
-- [ ] Documentação automática da API (OpenAPI/Swagger)
-- [ ] Testes automatizados (pytest backend, vitest frontend)
-- [ ] Docker e Docker Compose
-- [ ] Notificações em tempo real (WebSocket)
+- **Tabela `secrets` no banco** — model `Secret` com coluna `encrypted_value`. Nunca grava texto puro; todos os segredos são cifrados antes de qualquer INSERT/UPDATE.
+- **Serviço `app/core/secrets.py`** — `set_secret()`, `get_secret()`, `delete_secret()`, `list_secret_names()`. Cifra com Fernet + Argon2id (pepper.key separado) antes de gravar no banco.
+- **Endpoints `/api/v1/secrets/`** — `POST` (criar/atualizar), `GET` (listar nomes apenas), `GET /{name}` (confirmar existência), `DELETE` (remover). A API nunca devolve o texto puro nem o valor cifrado.
+- **Remoção de fallback para texto puro** — `core/config.py` e `server.py` (`/api/vt`) não aceitam mais `virustotal_key` em texto puro; só `virustotal_key_enc` (já cifrada).
+- **`descriptografar()` não vaza texto cifrado** — em caso de falha na decriptação, retorna `""` (antes devolvia o texto cifrado como se fosse texto puro).
+- **Senha hardcoded removida** — `app/core/config.py`: `FIRST_SUPERUSER_PASSWORD` agora é `Optional[str] = None` (deve vir do `.env`); não há mais `Admin@123` no código fonte.
+- **`.gitignore` atualizado** — `amtechcleaner.db` adicionado para não versionar o banco local.
 
 ## 🔒 Segurança
 
 ### Implementado
 
-- Token de sessao obrigatorio em requisicoes mutantes
+- Token de sessão obrigatório em requisições mutantes
 - CSRF: token no body + header `X-CSRFToken`
 - Rate limiting por IP (30 req/min) — apenas em pontos críticos
 - Validação de `Origin`/`Referer`
 - **Chave VirusTotal criptografada (Fernet com chave derivada via Argon2id + salt + pepper)**
+- **Segredos no banco de dados criptografados (tabela `secrets`, Fernet + Argon2id + pepper.key)**
+- Sem fallback para texto puro em nenhuma chave sensível
+- `descriptografar()` não devolve texto cifrado em caso de falha
+- Nenhuma senha hardcoded no código fonte
 - Graceful shutdown
 - Cabeçalhos de segurança HTTP
 - Auditoria de ações (log + SQLite)
 - WAL mode no SQLite
-- **Pepper secreto armazenado em `core/pepper.key` (permissão 600)**
+- Pepper secreto armazenado em `core/pepper.key` (permissão 600)
 
 ### Planejado (futuro)
 
@@ -84,6 +87,7 @@ Este projeto adota **Versionamento Semântico (SemVer)**: `MAJOR.MINOR.PATCH`
 - Proteção contra SQL injection, XSS, CSRF
 - Headers HSTS, CSP, X-Frame-Options
 - Auditoria de autenticações
+- SQLite criptografado (SQLCipher)
 
 > **Aviso:** O programa roda com privilégios de administrador e executa comandos do sistema. Use apenas em máquinas de confiança.
 
@@ -105,6 +109,7 @@ Endpoints com rate limiting:
 - `/api/sair` — POST
 - `/api/token/renovar` — POST
 - `/api/restaurar` — POST
+- `/api/v1/secrets/` — POST, DELETE
 
 ## 🏗️ Arquitetura Alvo (futuro — pós 2.0.0)
 
@@ -118,18 +123,21 @@ Endpoints com rate limiting:
 ┌─────────────────────────────────────────────────────────────┐
 │                 API Gateway (FastAPI/Flask)                 │
 │  Auth (JWT)  │  Varredura  │  Manutenção  │  Relatórios    │
+│  Segredos    │             │             │                 │
 └─────────────────────────────────────────────────────────────┘
                               │
                               ▼
 ┌─────────────────────────────────────────────────────────────┐
 │              Camada de Serviço + Repositório                │
 │  Usuários  │  Varreduras  │  Alertas  │  Auditoria         │
+│  Segredos  │             │             │                 │
 └─────────────────────────────────────────────────────────────┘
                               │
                               ▼
 ┌─────────────────────────────────────────────────────────────┐
 │                    Banco de Dados (PostgreSQL)              │
 │  users  │  roles  │  scans  │  findings  │  audit_log      │
+│  secrets (cifrado)                                         │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -140,9 +148,10 @@ Endpoints com rate limiting:
 | Backend | Flask + Python 3.14 |
 | Frontend | React + Vite 6 (JavaScript/JSX) |
 | Banco | SQLite (WAL mode) |
+| API v1 | FastAPI + SQLAlchemy 2.0 + Alembic |
 | Empacotamento | PyInstaller (UAC admin) |
 | Testes | pyflakes (backend), vitest (frontend, sem testes ainda) |
-| Segurança | pip-audit, Fernet (criptografia), Argon2id (KDF), CSRF, rate limiting |
+| Segurança | pip-audit, Fernet (criptografia), Argon2id (KDF), CSRF, rate limiting, segredos cifrados no banco |
 | Documentação | Markdown (README, CHANGELOG, docs/) |
 
 ### Stack Tecnológica (planejado para o futuro)
@@ -224,7 +233,7 @@ AmTechCleaner/
 ├── MUDANCAS.md               # Mudanças da versão 2.0.0
 ├── AmTechCleaner_root.spec   # Spec PyInstaller (caminhos corrigidos, UAC admin)
 ├── config/                   # Configurações do PyInstaller (spec original)
-├── core/                     # Lógica de negócio Python
+├── core/                     # Lógica de negócio Python (Flask legado)
 │   ├── auth.py               # Autenticação e CSRF
 │   ├── caminhos.py           # Pastas do programa
 │   ├── config.py             # Configurações (config.json, criptografia)
@@ -237,8 +246,29 @@ AmTechCleaner/
 │   ├── seguranca.py          # Segurança do Windows
 │   ├── varredura.py          # Varredura de ameaças
 │   └── manutencao.py         # Manutenção do Windows
-├── data/                     # historico.db (banco SQLite)
-├── docs/                     # Documentação
+├── app/                      # Nova API v1 (FastAPI + SQLAlchemy)
+│   ├── core/
+│   │   ├── config.py         # Configurações (settings, SECRET_KEY, DATABASE_URL)
+│   │   ├── database.py       # SQLAlchemy Async engine + sessão
+│   │   ├── security.py       # Hash de senha (Argon2id), JWT (access + refresh)
+│   │   └── secrets.py        # Serviço de segredos cifrados no banco
+│   ├── models/
+│   │   ├── user.py           # Usuários, refresh tokens, auditoria, scans
+│   │   └── secret.py         # Modelo de segredos criptografados (tabela secrets)
+│   ├── schemas/
+│   │   ├── user.py           # Schemas de usuário, login, token
+│   │   └── secret.py         # Schemas de segredos (nunca expõem valores)
+│   ├── api/v1/
+│   │   ├── auth.py           # Login, logout, refresh, change password
+│   │   ├── users.py          # CRUD de usuários
+│   │   ├── scan.py           # Registro de varreduras
+│   │   ├── audit.py          # Log de auditoria
+│   │   ├── system.py         # Versão, status
+│   │   └── secrets.py        # Endpoints de segredos (POST/GET/DELETE)
+│   └── main.py               # Ponto de entrada FastAPI + lifespan + routers
+├── data/                     # historico.db (banco SQLite legado)
+├── amtechcleaner.db          # Banco SQLAlchemy (NÃO commitar, no .gitignore)
+├── docs/                     # Documentação (README, CHANGELOG, REVISAO_SEGURANCA, CONTRIBUTING)
 ├── frontend/                 # Interface React + Vite
 │   ├── src/
 │   │   ├── App.jsx           # Componente principal (rotas/abas)
@@ -251,7 +281,7 @@ AmTechCleaner/
 │   │   ├── abas/             # 10 abas (sem Início)
 │   │   ├── slots.js          # Registro de slots (mantido)
 │   │   ├── dist/             # Build compilado
-│   │   ├── package.json          # @vitejs/plugin-react ^4.3.0, vite ^6.0.0, vitest ^4.1.12
+│   │   ├── package.json      # @vitejs/plugin-react ^4.3.0, vite ^6.0.0, vitest ^4.1.12
 │   │   └── vite.config.js
 ├── dist/                     # Executável gerado (AmTechCleaner.exe)
 ├── scripts/                  # Scripts auxiliares (iniciar.bat, build.bat)
@@ -263,7 +293,7 @@ AmTechCleaner/
     └── CODEOWNERS
 ```
 
-## 🔗 Endpoints da API (v1)
+## 🔗 Endpoints da API (v1 - Flask legado)
 
 | Endpoint | Método | Descrição | Auth |
 |----------|--------|-----------|------|
@@ -292,6 +322,17 @@ AmTechCleaner/
 | `/api/sistema/status` | GET | Status do servidor | Sim |
 | `/api/token/renovar` | POST | Renovar token de sessão | Sim |
 
+## 🔗 Endpoints da API v1 (FastAPI + SQLAlchemy)
+
+| Endpoint | Método | Descrição | Auth |
+|----------|--------|-----------|------|
+| `/api/v1/secrets/` | POST | Armazena um segredo cifrado no banco (nome + valor) | Sim (JWT) |
+| `/api/v1/secrets/` | GET | Lista apenas nomes dos segredos (não expõe valores) | Sim (JWT) |
+| `/api/v1/secrets/{name}` | GET | Confirma se um segredo existe (não devolve valor) | Sim (JWT) |
+| `/api/v1/secrets/{name}` | DELETE | Remove um segredo do banco | Sim (JWT) |
+
+> Os valores dos segredos são cifrados com **Fernet + Argon2id** antes de serem persistidos. A API nunca devolve o texto puro nem o valor cifrado.
+
 ## 🌍 Variáveis de ambiente
 
 | Variável | Descrição | Padrão |
@@ -304,7 +345,11 @@ AmTechCleaner/
 
 > As chaves `mestre.key`, `session.key` e `pepper.key` são geradas automaticamente na primeira execução se não existirem. Elas são sensíveis — nunca as commite. Elas já estão no `.gitignore` (via `*.key`).
 >
+> O banco `amtechcleaner.db` também está no `.gitignore` — não commitar.
+>
 > **Como funciona a criptografia:** a chave mestre é derivada via **Argon2id** (KDF) a partir de um `pepper` secreto + `salt` aleatório por operação. Essa chave derivada é usada com **Fernet** para cifrar/descifrar os dados reais. Mesmo que o disco seja copiado, sem o `pepper.key` não é possível derivar a chave e descriptografar nada.
+>
+> **Segredos no banco:** a tabela `secrets` armazena apenas o `encrypted_value` (texto cifrado). O valor em texto puro nunca é gravado no banco.
 
 ## 🔄 CI/CD e Segurança
 
@@ -314,7 +359,7 @@ O projeto utiliza **GitHub Actions** para integração contínua:
 - **Jobs**:
   1. `lint-and-format` — flake8, black, isort
   2. `security-audit` — `pip-audit` para vulnerabilidades Python
-  - **Job `build-and-test`**: `py_compile`, `npm install --legacy-peer-deps`, `npm run build`
+  3. `build-and-test` — `py_compile`, `npm install --legacy-peer-deps`, `npm run build`
   4. `deploy` — deploy simulado (apenas na `main`)
 - **Dependabot**: atualizações automáticas de dependências
 
@@ -348,7 +393,7 @@ A branch `main` está protegida:
 4. Push: `git push origin feature/minha-feature`
 5. Abra um Pull Request
 
-Veja o guia completo em `CONTRIBUTING.md`.
+Veja o guia completo em `docs/CONTRIBUTING.md`.
 
 ## 📄 Licença
 
@@ -360,4 +405,4 @@ Para problemas ou sugestões, abra uma issue no repositório do GitHub.
 
 ## 📊 Roadmap
 
-Veja o plano detalhado em `CHANGELOG.md`.
+Veja o plano detalhado em `docs/CHANGELOG.md`.

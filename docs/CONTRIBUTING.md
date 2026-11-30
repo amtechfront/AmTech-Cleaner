@@ -97,21 +97,90 @@ Acesse o repositório no GitHub e abra um Pull Request da sua branch para `main`
 
 ## Estrutura do Projeto
 
-```
+```text
 AmTechCleaner/
-├── server.py
-├── requirements.txt
-├── core/            # Lógica de negócio Python
-├── frontend/        # Interface React + Vite
-├── docs/            # Documentação
-├── scripts/         # Scripts auxiliares
-├── config/          # Configurações PyInstaller
-└── .github/         # CI/CD, templates, CODEOWNERS
+├── server.py                 # Servidor Flask principal (legado)
+├── requirements.txt          # Dependências Python
+├── .gitignore                # Arquivos ignorados pelo git
+├── .env                      # Variáveis de ambiente (chaves, NÃO commitar)
+├── .gitattributes            # Configuração de fim de linha
+├── CHANGELOG.md              # Registro de versões e mudanças
+├── MUDANCAS.md               # Mudanças da versão 2.0.0
+├── AmTechCleaner_root.spec   # Spec PyInstaller (caminhos corrigidos, UAC admin)
+├── config/                   # Configurações do PyInstaller (spec original)
+├── core/                     # Lógica de negócio Python (Flask legado)
+│   ├── auth.py               # Autenticação e CSRF
+│   ├── caminhos.py           # Pastas do programa
+│   ├── config.py             # Configurações (config.json, criptografia)
+│   ├── cripto.py             # Fernet (chaves cifradas, derivação via Argon2id)
+│   ├── db.py                 # Banco SQLite (WAL mode)
+│   ├── limpeza.py            # Limpeza de temporários
+│   ├── correcoes.py          # Correções rápidas (Defender, firewall, UAC...)
+│   ├── quarentena.py         # Quarentena de arquivos
+│   ├── saude.py              # Verificação de hardware
+│   ├── seguranca.py          # Segurança do Windows
+│   ├── varredura.py          # Varredura de ameaças
+│   └── manutencao.py         # Manutenção do Windows
+├── app/                      # Nova API v1 (FastAPI + SQLAlchemy)
+│   ├── core/
+│   │   ├── config.py         # Configurações (settings, SECRET_KEY, DATABASE_URL)
+│   │   ├── database.py       # SQLAlchemy Async engine + sessão
+│   │   ├── security.py       # Hash de senha (Argon2id), JWT (access + refresh)
+│   │   └── secrets.py        # Serviço de segredos cifrados no banco
+│   ├── models/
+│   │   ├── user.py           # Usuários, refresh tokens, auditoria, scans
+│   │   └── secret.py         # Modelo de segredos criptografados (tabela secrets)
+│   ├── schemas/
+│   │   ├── user.py           # Schemas de usuário, login, token
+│   │   └── secret.py         # Schemas de segredos (nunca expõem valores)
+│   ├── api/v1/
+│   │   ├── auth.py           # Login, logout, refresh, change password
+│   │   ├── users.py          # CRUD de usuários
+│   │   ├── scan.py           # Registro de varreduras
+│   │   ├── audit.py          # Log de auditoria
+│   │   ├── system.py         # Versão, status
+│   │   └── secrets.py        # Endpoints de segredos (POST/GET/DELETE)
+│   └── main.py               # Ponto de entrada FastAPI + lifespan + routers
+├── data/                     # historico.db (banco SQLite legado)
+├── amtechcleaner.db          # Banco SQLAlchemy (NÃO commitar, no .gitignore)
+├── docs/                     # Documentação (README, CHANGELOG, REVISAO_SEGURANCA, CONTRIBUTING)
+├── frontend/                 # Interface React + Vite
+│   ├── src/
+│   │   ├── App.jsx           # Componente principal (rotas/abas)
+│   │   ├── styles.css        # Estilos (dark/light mode)
+│   │   ├── api.js            # Cliente da API (auth, CSRF)
+│   │   ├── ui.jsx            # Componentes de UI
+│   │   ├── icons.jsx         # Ícones SVG (inclui sol, lua, fechar)
+│   │   ├── Avatar.jsx        # Avatar do assistente (olho segue mouse)
+│   │   ├── Assistente.jsx    # Modo ajuda + avatar
+│   │   ├── abas/             # 10 abas (sem Início)
+│   │   ├── slots.js          # Registro de slots (mantido)
+│   │   ├── dist/             # Build compilado
+│   │   ├── package.json      # @vitejs/plugin-react ^4.3.0, vite ^6.0.0, vitest ^4.1.12
+│   │   └── vite.config.js
+├── dist/                     # Executável gerado (AmTechCleaner.exe)
+├── scripts/                  # Scripts auxiliares (iniciar.bat, build.bat)
+└── .github/                  # CI/CD e templates
+    ├── workflows/ci.yml      # Pipeline CI/CD
+    ├── dependabot.yml        # Atualizações automáticas
+    ├── PULL_REQUEST_TEMPLATE.md
+    ├── ISSUE_TEMPLATE/
+    └── CODEOWNERS
 ```
+
+## Segurança de Segredos (tabela `secrets`)
+
+Todos os segredos (chaves de API, senhas SMTP, etc.) devem ser armazenados **cifrados** na tabela `secrets` do banco, nunca em texto puro.
+
+- Use o serviço `app/core/secrets.py` (`set_secret`, `get_secret`, `delete_secret`, `list_secret_names`).
+- Os endpoints `POST/GET/DELETE /api/v1/secrets/` nunca devolvem o texto puro nem o valor cifrado.
+- A criptografia usa **Fernet + Argon2id + pepper.key** (armazenado separadamente).
 
 ## Segurança
 
 Se você descobrir uma vulnerabilidade de segurança, não abra um issue público. Entre em contato diretamente com os mantenedores.
+
+> **Nunca commite:** `.env`, `*.key`, `amtechcleaner.db`, `config.json`, `historico.db` — todos já estão no `.gitignore`.
 
 ## Licença
 

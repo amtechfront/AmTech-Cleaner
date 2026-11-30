@@ -5,6 +5,32 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [2.0.1] - 29/11/2026
+
+### Adicionado
+- `app/models/secret.py`: model `Secret` com coluna `encrypted_value` (tabela `secrets`). Nunca grava texto puro.
+- `app/core/secrets.py`: serviço `set_secret()`, `get_secret()`, `delete_secret()`, `list_secret_names()`. Cifra com Fernet + Argon2id (pepper.key separado) antes de gravar no banco.
+- `app/api/v1/secrets.py`: endpoints `POST/GET/DELETE /api/v1/secrets/`. A API nunca devolve o texto puro nem o valor cifrado.
+- `app/schemas/secret.py`: schemas `SecretCreate`, `SecretOut`, `SecretList`, `Message` (sem expor valores).
+- `app/main.py`: router de secrets registrado + model `Secret` importado para Alembic.
+- Tabela `secrets` criada em `amtechcleaner.db` (no `.gitignore`, nunca commitar).
+- `app/core/secrets.py` usa `core.cripto` para criptografia de segredos no banco.
+
+### Alterado
+- `core/cripto.py`: `descriptografar()` não devolve mais o texto cifrado em caso de falha (retorna `""`).
+- `core/config.py`: removido fallback para `virustotal_key` em texto puro; só aceita `virustotal_key_enc` (já cifrada).
+- `server.py`: `/api/vt` não aceita mais fallback de texto puro para a chave VirusTotal.
+- `app/core/config.py`: `FIRST_SUPERUSER_PASSWORD` agora é `Optional[str] = None` (deve vir do `.env`); senha hardcoded `Admin@123` removida.
+- `migrations/env.py`: model `Secret` registrado para o Alembic detectar a tabela.
+- `.gitignore`: adicionado `amtechcleaner.db`.
+- `app/core/config.py`: adicionadas variáveis `AMTECH_CHAVE_MESTRE`, `AMTECH_CHAVE_SESSION`, `HOST`, `PORT` para compatibilidade com `.env`.
+
+### Segurança
+- Remoção completa de fallback para texto puro em qualquer chave sensível.
+- `descriptografar()` não vaza texto cifrado em caso de falha de decriptação.
+- Nenhuma senha hardcoded no código fonte.
+- Todos os segredos no banco são cifrados antes de qualquer INSERT/UPDATE.
+
 ## [2.0.0] - 29/11/2026
 
 ### Adicionado

@@ -32,6 +32,12 @@ Correcoes implementadas (baseado no padrao AmTechBot):
 - Cabecalhos de seguranca HTTP
 - Auditoria de seguranca (arquivo + SQLite)
 - Frontend com renovacao automatica de tokens e retry 401/403/429
+- **Tabela secrets no banco SQLAlchemy com encrypted_value (Fernet + Argon2id + pepper.key) - segredos nunca em texto puro**
+- **Servico app/core/secrets.py (set/get/delete/list_secret_names) - cifragem antes de gravar no DB**
+- **Endpoints /api/v1/secrets/ (POST/GET/DELETE) - API nunca devolve texto puro nem cifrado**
+- **Remocao de fallback para texto puro em core/config.py e server.py (/api/vt)**
+- **descriptografar() nao devolve texto cifrado em caso de falha (retorna "")**
+- **Remocao de senha hardcoded Admin@123 em app/core/config.py**
 
 ================================================================================
 1. CONTROLE DE ACESSO E AUTENTICACAO
@@ -107,6 +113,18 @@ Recomendacao pendente:
 - db.py: historico.db em texto puro, sem senha. Uso correto de parametros ? (sem
   SQL injection). WAL mode habilitado para melhor concorrencia.
 - Pendente: SQLCipher para criptografar o banco.
+
+5.4 Segredos no Banco de Dados (implementado)
+---------------------------------------------
+- app/models/secret.py: model Secret com coluna encrypted_value. Nunca grava
+  texto puro; todos os segredos são cifrados antes de qualquer INSERT/UPDATE.
+- app/core/secrets.py: servico set_secret(), get_secret(), delete_secret(),
+  list_secret_names(). Cifra com Fernet + Argon2id (pepper.key separado) antes
+  de gravar no banco.
+- app/api/v1/secrets.py: endpoints POST/GET/DELETE /api/v1/secrets/.
+  A API nunca devolve o texto puro nem o valor cifrado.
+- migrations/env.py: model Secret registrado para Alembic detectar a tabela.
+- Tabela secrets criada em amtechcleaner.db (no .gitignore, nunca commitar).
 
 ================================================================================
 6. EXECUCAO DE COMANDOS E PRIVILEGIOS
@@ -212,7 +230,8 @@ Recomendacao pendente:
 | Injecao de comando | ALTO | MEDIO | Escape parcial, pendente refatoracao |
 | Privilegiados | ALTO | ALTO | UAC necessario, impacto alto |
 || Dados sensiveis | MEDIO | BAIXO | Argon2id + salt + pepper + Fernet implementado ||
-| Race conditions | MEDIO | BAIXO | Lock em ULTIMOS |
+|| Segredos no banco | MEDIO | BAIXO | Tabela secrets com encrypted_value, cifragem antes de gravar ||
+|| Race conditions | MEDIO | BAIXO | Lock em ULTIMOS ||
 | Graceful shutdown | ALTO | BAIXO | Flag + timer implementado |
 | Path traversal | BAIXO | BAIXO | Validacao implementada |
 | SQL injection | BAIXO | BAIXO | Parametrizado + WAL mode |
@@ -227,6 +246,8 @@ Recomendacao pendente:
  [ ] Passar caminhos para PowerShell via stdin/arquivo (sem interpolacao)
  [ ] Adicionar confirmacao de usuario para encerramento de processos
  [ ] Logs de seguranca com usuario autenticado (atualmente usa "local")
+ [ ] Rotacionar chaves de criptografia de segredos no banco (pepper.key) periodicamente
+ [ ] Auditar acesso aos segredos armazenados na tabela secrets
 
 ================================================================================
 FIM DA REVISAO DE SEGURANCA
