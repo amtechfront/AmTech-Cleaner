@@ -1,5 +1,11 @@
 # AmTech Cleaner
 
+> **Projeto de estudos** — Análise e Desenvolvimento de Sistemas (ADS)
+> **Autor:** Anderson M
+> **Repositório:** https://github.com/amtechfront/AmTech-Cleaner.git
+>
+> Este repositório é mantido com fins acadêmicos de estudo e portfólio. Não é um produto comercial.
+
 Utilitário de sistema profissional para Windows que combina varredura de ameaças, verificação de hardware, segurança do Windows, limpeza de arquivos temporários, quarentena de arquivos suspeitos e manutenção automática — tudo em uma interface web rodando em `http://127.0.0.1:5050`.
 
 ## 📋 Visão geral
